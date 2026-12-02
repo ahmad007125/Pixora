@@ -76,10 +76,10 @@ export function StudioShell({
 
   return (
     // <div className="flex flex-col bg-[#F8FAFD] text-[#202124] dark:bg-[#0F141C] dark:text-[#F1F3F4] lg:flex-row overflow-y-hidden h-dvh">
-    <div className="flex flex-col bg-white text-[#202124] dark:bg-[#171E29] dark:text-[#F1F3F4] lg:flex-row overflow-y-hidden h-dvh">
+    <div className="flex flex-col bg-white text-[#202124] dark:bg-[#171E29] dark:text-[#F1F3F4] lg:flex-row overflow-y-hidden h-dvh lg:p-[100px] md:p-[70px] sm:p-[50px]">
       <aside className="hidden lg:flex justify-between lg:w-60 lg:shrink-0 lg:flex-col lg:bg-white dark:lg:border-[#2B3340] dark:lg:bg-[#171E29]">
         <div className="">
-          <div className="flex h-16 items-center gap-3 border-b border-[#DADCE0] px-5 dark:border-[#2B3340]">
+          <div className="flex h-16 items-center gap-3 border-b border-[#DADCE0] dark:border-[#2B3340]">
             <Link
               href="/"
               className="flex items-center gap-2.5 text-left focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#4285F4]"
@@ -93,7 +93,7 @@ export function StudioShell({
             </Link>
           </div>
 
-          <nav className="space-y-1 p-3" aria-label="Primary navigation">
+          <nav className="space-y-1 py-3" aria-label="Primary navigation">
             {STUDIO_NAV_ITEMS.map((item) => {
               const Icon = item.icon;
               const active = activeView === item.id;
@@ -207,7 +207,7 @@ export function StudioShell({
         </div>
       )}
 
-      <main className="flex min-w-0 flex-1 flex-col pb-16 lg:pb-0">
+      <main className="flex min-w-0 flex-1 flex-col pb-16 lg:pb-0 justify-center pl-16">
         {children}
       </main>
 
