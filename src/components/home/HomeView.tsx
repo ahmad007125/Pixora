@@ -109,7 +109,8 @@ export function HomeView({
   onOpenProject,
 }: HomeViewProps) {
   return (
-    <div className="w-full max-w-[1300px] px-4 py-8 sm:pl-12 sm:pr-8 sm:py-12">
+    <div className="bg-[#F8FAFD] dark:bg-[#0F141C] rounded-4xl mx-auto w-full max-w-[1300px] md:my-12 sm:my-8 xs:my-4 overflow-y-auto studio-scroll">
+    <div className="w-full max-w-[1300px] px-4 py-8 sm:pl-12 sm:pr-8 sm:py-12 mx-auto">
       {/* Hero Header & Upload Zone */}
       <section className="space-y-6">
         <div className="max-w-2xl space-y-2.5">
@@ -284,6 +285,7 @@ export function HomeView({
           </div>
         )}
       </section>
+    </div>
     </div>
   );
 }
