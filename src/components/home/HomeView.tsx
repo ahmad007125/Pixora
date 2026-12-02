@@ -111,7 +111,7 @@ export function HomeView({
   return (
     <div className="bg-[#F8FAFD] dark:bg-[#0F141C] rounded-4xl w-full max-w-[1500px] my-4 ">
       <div className="mx-auto w-full md:my-12 sm:my-8 xs:my-4 overflow-y-auto studio-scroll h-[calc(100dvh-200px)]">
-        <div className="bg-[#F8FAFD] dark:bg-[#0F141C] rounded-4xl w-full px-4 sm:pl-12 sm:pr-10 mx-auto">
+        <div className="w-full px-4 sm:pl-12 sm:pr-10">
           {/* Hero Header & Upload Zone */}
           <section className="space-y-6">
             <div className="max-w-2xl space-y-2.5">

@@ -150,24 +150,28 @@ export function BackgroundRemoverView() {
 
   if (!sourceImage || !sourceEl) {
     return (
-      <div className="mx-auto w-full max-w-[1000px] px-4 py-10 sm:px-8">
-        <div className="mb-6">
-          <h1 className="font-display text-2xl font-bold text-[#202124] dark:text-[#F1F3F4]">
-            Background Remover
-          </h1>
-          <p className="mt-1 text-sm text-[#5F6368] dark:text-[#9AA0A6]">
-            Remove image backgrounds locally in your browser using client-side AI segmentation and
-            export transparent PNGs or swap in new studio backdrops.
-          </p>
-        </div>
+      <div className="bg-[#F8FAFD] dark:bg-[#0F141C] rounded-4xl w-full max-w-[1500px] my-4 ">
+        <div className="mx-auto w-full md:my-12 sm:my-8 xs:my-4 overflow-y-auto studio-scroll h-[calc(100dvh-200px)]">
+          <div className="w-full px-4 sm:pl-12 sm:pr-10">
+            <div className="mb-6">
+              <h1 className="font-display text-2xl font-bold text-[#202124] dark:text-[#F1F3F4]">
+                Background Remover
+              </h1>
+              <p className="mt-1 text-sm text-[#5F6368] dark:text-[#9AA0A6]">
+                Remove image backgrounds locally in your browser using client-side AI segmentation and
+                export transparent PNGs or swap in new studio backdrops.
+              </p>
+            </div>
 
-        <DropzoneUpload
-          title="Upload a photo to remove its background"
-          subtitle="First use downloads an open-source ONNX segmentation model (~40 MB) directly to your browser cache. Your photos never leave your device."
-          error={uploadError}
-          onFilesSelected={(files) => void handleLoadFiles(files)}
-          onSampleSelected={(sample) => void handleSelectSample(sample)}
-        />
+            <DropzoneUpload
+              title="Upload a photo to remove its background"
+              subtitle="First use downloads an open-source ONNX segmentation model (~40 MB) directly to your browser cache. Your photos never leave your device."
+              error={uploadError}
+              onFilesSelected={(files) => void handleLoadFiles(files)}
+              onSampleSelected={(sample) => void handleSelectSample(sample)}
+            />
+          </div>
+        </div>
       </div>
     );
   }
