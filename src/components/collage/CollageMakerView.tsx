@@ -495,9 +495,9 @@ export function CollageMakerView({
             )}
 
             {/* Workspace Split */}
-            <div className="relative flex min-h-0 flex-1 flex-col overflow-hidden lg:flex-row">
+            <div className="relative flex min-h-0 flex-1 flex-col-reverse overflow-hidden">
               {/* Left Photo Tray */}
-              <aside className="flex w-full shrink-0 flex-col border-b border-[#DADCE0] bg-white p-3 lg:w-52 lg:border-r lg:border-b-0 dark:border-[#2B3340] dark:bg-[#171E29]">
+              <aside className="flex w-full shrink-0 flex-col border-b border-[#DADCE0] bg-white p-3 dark:border-[#2B3340] dark:bg-[#171E29]">
                 <div className="mb-2.5 flex items-center justify-between">
                   <span className="text-xs font-semibold text-[#5F6368] dark:text-[#9AA0A6]">
                     Photo Tray
@@ -514,7 +514,7 @@ export function CollageMakerView({
                 <p className="mb-2 text-[11px] text-[#5F6368] dark:text-[#9AA0A6]">
                   Drag any photo onto a frame, or click to place into the selected slot.
                 </p>
-                <div className="studio-scroll flex gap-2 overflow-x-auto lg:grid lg:grid-cols-2 lg:overflow-y-auto">
+                <div className="studio-scroll flex gap-2 overflow-x-auto">
                   {photoPool.map((item) => (
                     <button
                       key={item.id}
