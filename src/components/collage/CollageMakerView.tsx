@@ -525,7 +525,7 @@ export function CollageMakerView({
                         setDraggedSlotId(null);
                       }}
                       onClick={() => assignImageToSlot(selectedSlotId, item.url, item.name)}
-                      className="group relative aspect-square w-20 shrink-0 overflow-hidden rounded-lg border border-[#DADCE0] bg-[#F1F3F4] lg:w-full dark:border-[#2B3340] dark:bg-[#232B38]"
+                      className="group relative aspect-square w-20 shrink-0 overflow-hidden rounded-lg border border-[#DADCE0] bg-[#F1F3F4] dark:border-[#2B3340] dark:bg-[#232B38]"
                     >
                       <img
                         src={item.url}
@@ -538,7 +538,7 @@ export function CollageMakerView({
               </aside>
 
               {/* Central Interactive Collage Stage */}
-              <div className="flex min-h-[420px] flex-1 items-center justify-center overflow-auto bg-[#EFF3F8] p-4 sm:p-8 dark:bg-[#0B0F16]">
+              <div className="flex min-h-[400px] flex-1 items-start justify-center overflow-auto bg-[#EFF3F8] p-4 sm:p-8 dark:bg-[#0B0F16]">
                 <div
                   ref={stageRef}
                   onPointerMove={(e) => {
