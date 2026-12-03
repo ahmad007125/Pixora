@@ -117,7 +117,7 @@ export function StudioShell({
           </nav>
         </div>
 
-        <div className="border-t border-[#DADCE0] p-3 dark:border-[#2B3340]">
+        <div className="border-t border-[#DADCE0] dark:border-[#2B3340]">
           <button
             type="button"
             onClick={onToggleTheme}
