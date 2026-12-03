@@ -22,6 +22,7 @@ import { SamplePhotoItem } from '../../lib/utilities/samples';
 import { LoadedImage } from '../../types/image';
 import { ComparisonSliderOverlay } from '../shared/ComparisonSlider';
 import { DropzoneUpload } from '../shared/DropzoneUpload';
+import { StudioBottomDrawer, studioDrawerPaddingClass } from '../shared/StudioBottomDrawer';
 
 const BG_SWATCHES = ['#FFFFFF', '#F8FAFD', '#E8F0FE', '#FCE8E6', '#E6F4EA', '#FEF7E0', '#202124', '#0F141C'];
 
@@ -47,6 +48,7 @@ export function BackgroundRemoverView() {
   const [customSolidColor, setCustomSolidColor] = useState('#E8F0FE');
   const [edgeFeather, setEdgeFeather] = useState(0);
   const [compareMode, setCompareMode] = useState(false);
+  const [editorOpen, setEditorOpen] = useState(false);
   const [comparePos, setComparePos] = useState(50);
 
   const outputCanvasRef = useRef<HTMLCanvasElement | null>(null);
@@ -177,7 +179,7 @@ export function BackgroundRemoverView() {
   }
 
   return (
-    <div className="flex min-h-[calc(100vh-3.5rem)] flex-1 flex-col lg:min-h-screen">
+    <div className="relative flex min-h-0 flex-1 flex-col overflow-hidden">
       <input
         ref={replaceInputRef}
         type="file"
@@ -262,15 +264,17 @@ export function BackgroundRemoverView() {
         </div>
       </div>
 
-      <div className="flex min-h-0 flex-1 flex-col lg:flex-row">
+      <div
+        className={`relative flex min-h-0 flex-1 flex-col overflow-hidden transition-[padding-bottom] duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] ${studioDrawerPaddingClass(editorOpen)}`}
+      >
         {/* Preview Stage */}
-        <div className="flex min-h-[400px] flex-1 flex-col items-center justify-center bg-[#EFF3F8] p-4 sm:p-8 dark:bg-[#0B0F16]">
+        <div className="flex min-h-0 flex-1 flex-col items-center justify-center overflow-auto bg-[#EFF3F8] p-4 sm:p-8 dark:bg-[#0B0F16]">
           <div className="relative inline-block overflow-hidden rounded-xl shadow-lg">
             {cutoutEl ? (
               <>
                 <canvas
                   ref={outputCanvasRef}
-                  className={`block max-h-[64vh] max-w-full object-contain ${
+                  className={`block max-h-full max-w-full object-contain ${
                     replacement.type === 'transparent' ? 'checkerboard-bg' : ''
                   }`}
                 />
@@ -295,7 +299,7 @@ export function BackgroundRemoverView() {
               <img
                 src={sourceImage.objectUrl}
                 alt={sourceImage.name}
-                className="block max-h-[64vh] max-w-full object-contain"
+                className="block max-h-full max-w-full object-contain"
               />
             )}
           </div>
@@ -331,8 +335,13 @@ export function BackgroundRemoverView() {
           )}
         </div>
 
-        {/* Right Backdrop Replacement Panel */}
-        <aside className="studio-scroll w-full shrink-0 space-y-6 overflow-y-auto border-t border-[#DADCE0] bg-white p-4 lg:w-80 lg:border-t-0 lg:border-l dark:border-[#2B3340] dark:bg-[#171E29]">
+        <StudioBottomDrawer
+          open={editorOpen}
+          onToggle={() => setEditorOpen((open) => !open)}
+          label="Backdrop"
+          panelId="cutout-editor-panel"
+        >
+        <div className="space-y-6 p-4">
           <div className="space-y-2">
             <h2 className="text-xs font-semibold text-[#5F6368] dark:text-[#9AA0A6]">
               AI Cutout Action
@@ -473,7 +482,8 @@ export function BackgroundRemoverView() {
               <span>Download Transparent PNG</span>
             </button>
           </div>
-        </aside>
+        </div>
+        </StudioBottomDrawer>
       </div>
     </div>
   );

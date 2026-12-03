@@ -3,8 +3,6 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
   ArrowLeftRight,
-  ChevronLeft,
-  ChevronRight,
   Download,
   GripVertical,
   ImagePlus,
@@ -38,6 +36,7 @@ import {
 import { ExportFormat } from '../../types/image';
 import { PixoraProject } from '../../types/project';
 import { ExportModal } from '../shared/ExportModal';
+import { StudioBottomDrawer, studioDrawerPaddingClass } from '../shared/StudioBottomDrawer';
 
 interface CollagePhotoPoolItem {
   id: string;
@@ -495,7 +494,9 @@ export function CollageMakerView({
             )}
 
             {/* Workspace Split */}
-            <div className="relative flex min-h-0 flex-1 flex-col-reverse overflow-hidden">
+            <div
+              className={`relative flex min-h-0 flex-1 flex-col-reverse overflow-hidden transition-[padding-bottom] duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] ${studioDrawerPaddingClass(editorOpen)}`}
+            >
               {/* Left Photo Tray */}
               <aside className="flex w-full shrink-0 flex-col border-b border-[#DADCE0] bg-white p-3 dark:border-[#2B3340] dark:bg-[#171E29]">
                 <div className="mb-2.5 flex items-center justify-between">
@@ -538,7 +539,7 @@ export function CollageMakerView({
               </aside>
 
               {/* Central Interactive Collage Stage */}
-              <div className="flex min-h-[400px] flex-1 items-start justify-center overflow-auto bg-[#EFF3F8] p-4 sm:p-8 dark:bg-[#0B0F16]">
+              <div className="flex min-h-0 flex-1 items-start justify-center overflow-auto bg-[#EFF3F8] p-4 sm:p-8 dark:bg-[#0B0F16]">
                 <div
                   ref={stageRef}
                   onPointerMove={(e) => {
@@ -804,37 +805,13 @@ export function CollageMakerView({
                 </div>
               </div>
 
-              {/* Right Collage Properties Panel — overlays the canvas so the tray and stage stay usable */}
-              <div
-                className={`absolute inset-y-0 right-0 z-40 flex h-full items-stretch transition-transform duration-300 ease-out ${
-                  editorOpen ? 'translate-x-0' : 'translate-x-[calc(100%-2.75rem)]'
-                }`}
+              <StudioBottomDrawer
+                open={editorOpen}
+                onToggle={() => setEditorOpen((open) => !open)}
+                label="Editor"
+                panelId="collage-editor-panel"
               >
-                <button
-                  type="button"
-                  onClick={() => setEditorOpen((open) => !open)}
-                  aria-expanded={editorOpen}
-                  aria-controls="collage-editor-panel"
-                  className="mt-3 flex h-28 w-11 shrink-0 flex-col items-center justify-center gap-1.5 rounded-l-xl border border-r-0 border-[#DADCE0] bg-white text-[#1A73E8] shadow-md hover:bg-[#F8FAFD] dark:border-[#2B3340] dark:bg-[#171E29] dark:text-[#8AB4F8] dark:hover:bg-[#1F2735]"
-                >
-                  {editorOpen ? (
-                    <ChevronRight className="h-4 w-4" />
-                  ) : (
-                    <ChevronLeft className="h-4 w-4" />
-                  )}
-                  <span className="text-[10px] font-semibold tracking-wide [writing-mode:vertical-rl] rotate-180">
-                    {editorOpen ? 'Hide' : 'Editor'}
-                  </span>
-                </button>
-              <aside
-                id="collage-editor-panel"
-                aria-hidden={!editorOpen}
-                inert={!editorOpen}
-                className={`flex h-full w-[min(21rem,calc(100vw-7.5rem))] shrink-0 flex-col border-l border-[#DADCE0] bg-white shadow-[-12px_0_32px_rgba(15,20,28,0.12)] dark:border-[#2B3340] dark:bg-[#171E29] ${
-                  editorOpen ? '' : 'pointer-events-none'
-                }`}
-              >
-                <div className="grid grid-cols-4 gap-1 border-b border-[#DADCE0] p-1.5 dark:border-[#2B3340]">
+                <div className="sticky top-0 z-10 grid grid-cols-4 gap-1 border-b border-[#DADCE0] bg-white p-1.5 dark:border-[#2B3340] dark:bg-[#171E29]">
                   {[
                     { id: 'layouts', label: 'Layouts', icon: LayoutGrid },
                     { id: 'style', label: 'Frame', icon: Palette },
@@ -861,7 +838,7 @@ export function CollageMakerView({
                   })}
                 </div>
 
-                <div className="studio-scroll flex-1 space-y-5 overflow-y-auto p-4">
+                <div className="space-y-5 p-4">
                   {activeTab === 'layouts' && (
                     <>
                       <div className="space-y-2">
@@ -1387,8 +1364,7 @@ export function CollageMakerView({
                     </div>
                   )}
                 </div>
-              </aside>
-              </div>
+              </StudioBottomDrawer>
             </div>
 
             <ExportModal

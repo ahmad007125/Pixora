@@ -42,6 +42,7 @@ import { ComparisonSliderOverlay } from '../shared/ComparisonSlider';
 import { ConfirmDialog } from '../shared/ConfirmDialog';
 import { DropzoneUpload } from '../shared/DropzoneUpload';
 import { ExportModal } from '../shared/ExportModal';
+import { StudioBottomDrawer, studioDrawerPaddingClass } from '../shared/StudioBottomDrawer';
 
 interface PhotoEditorViewProps {
   editor: ReturnType<typeof useImageEditor>;
@@ -114,6 +115,7 @@ export function PhotoEditorView({
   onOpenInFilters,
 }: PhotoEditorViewProps) {
   const [rightTab, setRightTab] = useState<'adjust' | 'transform'>('adjust');
+  const [editorOpen, setEditorOpen] = useState(false);
   const [compareMode, setCompareMode] = useState(false);
   const [comparePos, setComparePos] = useState(50);
   const [zoom, setZoom] = useState(1);
@@ -333,8 +335,8 @@ export function PhotoEditorView({
   return (
     <div
       ref={workspaceRef}
-      className={`flex flex-1 flex-col ${
-        isFullscreen ? 'fixed inset-0 z-40 bg-[#F8FAFD] dark:bg-[#0F141C]' : 'min-h-[calc(100vh-3.5rem)] lg:min-h-screen'
+      className={`relative flex min-h-0 flex-1 flex-col overflow-hidden ${
+        isFullscreen ? 'fixed inset-0 z-40 bg-[#F8FAFD] dark:bg-[#0F141C]' : ''
       }`}
     >
       {/* Hidden File Inputs for Replace / Add */}
@@ -486,9 +488,11 @@ export function PhotoEditorView({
       )}
 
       {/* Main Split Workspace */}
-      <div className="flex min-h-0 flex-1 flex-col lg:flex-row">
+      <div
+        className={`relative flex min-h-0 flex-1 flex-col overflow-hidden transition-[padding-bottom] duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] ${studioDrawerPaddingClass(editorOpen)}`}
+      >
         {/* Central Canvas Viewport */}
-        <div className="relative flex min-h-[380px] flex-1 flex-col items-center justify-center overflow-hidden bg-[#EFF3F8] p-4 sm:p-8 dark:bg-[#0B0F16]">
+        <div className="relative flex min-h-0 flex-1 flex-col items-center justify-center overflow-hidden bg-[#EFF3F8] p-4 sm:p-8 dark:bg-[#0B0F16]">
           <div
             style={{
               transform: `scale(${zoom})`,
@@ -500,7 +504,7 @@ export function PhotoEditorView({
               {/* After / Edited Canvas */}
               <canvas
                 ref={editor.previewCanvasRef}
-                className="block max-h-[62vh] max-w-full object-contain checkerboard-bg"
+                className="block max-h-full max-w-full object-contain checkerboard-bg"
               />
 
               {/* Before / Original Canvas clipped by slider */}
@@ -675,10 +679,14 @@ export function PhotoEditorView({
           )}
         </div>
 
-        {/* Right Properties & Adjustment Panel */}
-        <aside className="flex w-full shrink-0 flex-col border-t border-[#DADCE0] bg-white lg:w-84 lg:border-t-0 lg:border-l dark:border-[#2B3340] dark:bg-[#171E29]">
+        <StudioBottomDrawer
+          open={editorOpen}
+          onToggle={() => setEditorOpen((open) => !open)}
+          label="Adjust"
+          panelId="photo-editor-panel"
+        >
           {/* Panel Mode Tabs */}
-          <div className="grid grid-cols-2 gap-1 border-b border-[#DADCE0] p-2 dark:border-[#2B3340]">
+          <div className="sticky top-0 z-10 grid grid-cols-2 gap-1 border-b border-[#DADCE0] bg-white p-2 dark:border-[#2B3340] dark:bg-[#171E29]">
             <button
               type="button"
               onClick={() => {
@@ -708,7 +716,7 @@ export function PhotoEditorView({
             </button>
           </div>
 
-          <div className="studio-scroll flex-1 overflow-y-auto p-4">
+          <div className="p-4">
             {rightTab === 'adjust' ? (
               <div className="space-y-6">
                 {ADJUSTMENT_GROUPS.map((group) => (
@@ -1002,7 +1010,7 @@ export function PhotoEditorView({
               </div>
             )}
           </div>
-        </aside>
+        </StudioBottomDrawer>
       </div>
 
       <ExportModal

@@ -24,6 +24,7 @@ import { ExportFormat } from '../../types/image';
 import { ComparisonSliderOverlay } from '../shared/ComparisonSlider';
 import { DropzoneUpload } from '../shared/DropzoneUpload';
 import { ExportModal } from '../shared/ExportModal';
+import { StudioBottomDrawer, studioDrawerPaddingClass } from '../shared/StudioBottomDrawer';
 
 interface CinematicFiltersViewProps {
   editor: ReturnType<typeof useImageEditor>;
@@ -70,6 +71,7 @@ export function CinematicFiltersView({
   const [customName, setCustomName] = useState('');
   const [saveNotice, setSaveNotice] = useState<string | null>(null);
   const [exportOpen, setExportOpen] = useState(false);
+  const [editorOpen, setEditorOpen] = useState(false);
   const [isExporting, setIsExporting] = useState(false);
   const replaceInputRef = useRef<HTMLInputElement | null>(null);
 
@@ -186,7 +188,7 @@ export function CinematicFiltersView({
   const activePreset = getFilterPresetById(docState.filter.filterId);
 
   return (
-    <div className="flex min-h-[calc(100vh-3.5rem)] flex-1 flex-col lg:min-h-screen">
+    <div className="relative flex min-h-0 flex-1 flex-col overflow-hidden">
       <input
         ref={replaceInputRef}
         type="file"
@@ -255,14 +257,16 @@ export function CinematicFiltersView({
       </div>
 
       {/* Main Layout */}
-      <div className="flex min-h-0 flex-1 flex-col lg:flex-row">
+      <div
+        className={`relative flex min-h-0 flex-1 flex-col overflow-hidden transition-[padding-bottom] duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] ${studioDrawerPaddingClass(editorOpen)}`}
+      >
         {/* Live Canvas Viewport + Preset Strip */}
-        <div className="flex min-w-0 flex-1 flex-col bg-[#EFF3F8] dark:bg-[#0B0F16]">
-          <div className="flex flex-1 items-center justify-center p-4 sm:p-8">
+        <div className="studio-scroll flex min-h-0 min-w-0 flex-1 flex-col overflow-y-auto bg-[#EFF3F8] dark:bg-[#0B0F16]">
+          <div className="flex min-h-0 flex-1 items-center justify-center p-4 sm:p-8">
             <div className="relative inline-block overflow-hidden rounded-lg shadow-lg">
               <canvas
                 ref={editor.previewCanvasRef}
-                className="block max-h-[54vh] max-w-full object-contain checkerboard-bg"
+                className="block max-h-full max-w-full object-contain checkerboard-bg"
               />
               <canvas
                 ref={editor.beforeCanvasRef}
@@ -316,7 +320,7 @@ export function CinematicFiltersView({
             {category === 'custom' ? (
               customFilters.length === 0 ? (
                 <p className="py-6 text-center text-xs text-[#5F6368] dark:text-[#9AA0A6]">
-                  No saved custom combinations yet. Dial in a grade in the right panel and save it.
+                  No saved custom combinations yet. Dial in a grade in the bottom panel and save it.
                 </p>
               ) : (
                 <div className="grid grid-cols-2 gap-3 sm:grid-cols-4 md:grid-cols-5">
@@ -429,8 +433,13 @@ export function CinematicFiltersView({
           </div>
         </div>
 
-        {/* Right Filter Blending & Film Effects Inspector */}
-        <aside className="studio-scroll w-full shrink-0 space-y-6 overflow-y-auto border-t border-[#DADCE0] bg-white p-4 lg:w-80 lg:border-t-0 lg:border-l dark:border-[#2B3340] dark:bg-[#171E29]">
+        <StudioBottomDrawer
+          open={editorOpen}
+          onToggle={() => setEditorOpen((open) => !open)}
+          label="Grade"
+          panelId="filters-editor-panel"
+        >
+        <div className="space-y-6 p-4">
           <div>
             <h2 className="text-xs font-semibold text-[#5F6368] dark:text-[#9AA0A6]">
               Primary Filter Intensity
@@ -617,7 +626,8 @@ export function CinematicFiltersView({
             </div>
             {saveNotice && <p className="text-xs font-medium text-[#34A853]">{saveNotice}</p>}
           </div>
-        </aside>
+        </div>
+        </StudioBottomDrawer>
       </div>
 
       <ExportModal
