@@ -12,8 +12,9 @@ function formatDate(iso: string): string {
 
 export function BlogIndex({ posts }: { posts: BlogPost[] }) {
   return (
-    <div className="bg-[#F8FAFD] dark:bg-[#0F141C] rounded-xl mx-auto w-full max-w-[1300px]">
-      <div className="w-full max-w-[1080px] px-4 py-8 sm:pl-12 sm:pr-8 sm:py-12 mx-auto">
+    <div className="bg-[#F8FAFD] dark:bg-[#0F141C] rounded-4xl w-full max-w-[1500px] my-4 "> 
+      <div className="mx-auto w-full md:my-12 sm:my-8 xs:my-4 overflow-y-auto studio-scroll h-[calc(100dvh-200px)]">
+        <div className="w-full px-4 sm:pl-12 sm:pr-10">
         <header className="max-w-2xl space-y-3">
           <p className="text-sm font-medium text-[#1A73E8] dark:text-[#8AB4F8]">Pixora Journal</p>
           <h1 className="font-display text-3xl font-bold tracking-tight text-[#202124] sm:text-4xl dark:text-[#F1F3F4]">
@@ -53,6 +54,7 @@ export function BlogIndex({ posts }: { posts: BlogPost[] }) {
               </Link>
             </article>
           ))}
+        </div>
         </div>
       </div>
     </div>
