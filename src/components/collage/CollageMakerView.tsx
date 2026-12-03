@@ -412,7 +412,7 @@ export function CollageMakerView({
 
   return (
     // <div className="flex min-h-[calc(100vh-3.5rem)] flex-1 flex-col lg:min-h-screen">
-    <div className="bg-[#F8FAFD] dark:bg-[#0F141C] rounded-4xl w-full max-w-[1500px] my-4 ">
+    <div className="bg-[#F8FAFD] dark:bg-[#0F141C] rounded-4xl w-full max-w-[1500px] lg:my-4 my-0 ">
       <div className="mx-auto flex h-[calc(100dvh-200px)] w-full flex-col overflow-hidden md:my-12 sm:my-8 xs:my-4">
         <div className="flex h-full min-h-0 w-full flex-col px-4 sm:pl-12 sm:pr-10">
           <div className="flex h-full min-h-0 flex-1 flex-col">
