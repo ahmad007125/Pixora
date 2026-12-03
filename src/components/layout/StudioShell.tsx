@@ -76,7 +76,7 @@ export function StudioShell({
 
   return (
     // <div className="flex flex-col bg-[#F8FAFD] text-[#202124] dark:bg-[#0F141C] dark:text-[#F1F3F4] lg:flex-row overflow-y-hidden h-dvh">
-    <div className="flex flex-col bg-white text-[#202124] dark:bg-[#171E29] dark:text-[#F1F3F4] lg:flex-row overflow-y-hidden h-dvh lg:p-[100px] md:p-[70px] sm:p-[50px]">
+    <div className="flex flex-col bg-white text-[#202124] dark:bg-[#171E29] dark:text-[#F1F3F4] lg:flex-row overflow-y-hidden h-dvh xl:p-[90px] lg:px-[40px] lg:py-[50px] md:p-0">
       <aside className="hidden lg:flex justify-between lg:w-60 lg:shrink-0 lg:flex-col lg:bg-white dark:lg:border-[#2B3340] dark:lg:bg-[#171E29]">
         <div className="">
           <div className="flex h-16 items-center gap-3 border-b border-[#DADCE0] dark:border-[#2B3340]">
@@ -117,7 +117,7 @@ export function StudioShell({
           </nav>
         </div>
 
-        <div className="border-t border-[#DADCE0] p-3 dark:border-[#2B3340]">
+        <div className="border-t border-[#DADCE0] dark:border-[#2B3340]">
           <button
             type="button"
             onClick={onToggleTheme}
@@ -131,16 +131,16 @@ export function StudioShell({
         </div>
       </aside>
 
-      <header className="sticky top-0 z-30 flex h-14 items-center justify-between border-b border-[#DADCE0] bg-white/95 px-4 backdrop-blur-sm dark:border-[#2B3340] dark:bg-[#171E29]/95 lg:hidden">
+      <header className="sticky top-0 z-30 flex h-14 items-center justify-between border-b border-[#DADCE0] bg-white/95 px-4 backdrop-blur-sm dark:border-[#2B3340] dark:bg-[#171E29]/95 lg:hidden py-2">
         <div className="flex items-center gap-2.5">
-          <button
+          {/* <button
             type="button"
             onClick={() => setMobileMenuOpen((v) => !v)}
             aria-label={mobileMenuOpen ? 'Close navigation menu' : 'Open navigation menu'}
-            className="flex h-10 w-10 items-center justify-center rounded-xl text-[#5F6368] hover:bg-[#F1F3F4] dark:text-[#9AA0A6] dark:hover:bg-[#1F2735]"
+            className="flex h-10 w-10 items-center justify-start rounded-xl text-[#5F6368] hover:bg-[#F1F3F4] dark:text-[#9AA0A6] dark:hover:bg-[#1F2735]"
           >
             {mobileMenuOpen ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
-          </button>
+          </button> */}
           <Link href="/" className="flex items-center gap-2">
             <span className="flex h-7 w-7 items-center justify-center rounded-lg bg-[#4285F4] text-white">
               <Aperture className="h-4 w-4" />
@@ -152,14 +152,24 @@ export function StudioShell({
           <span className="text-xs text-[#5F6368] dark:text-[#9AA0A6]">· {activeMeta.label}</span>
         </div>
 
-        <button
-          type="button"
-          onClick={onToggleTheme}
-          aria-label="Toggle color theme"
-          className="flex h-10 w-10 items-center justify-center rounded-xl text-[#5F6368] hover:bg-[#F1F3F4] dark:text-[#9AA0A6] dark:hover:bg-[#1F2735]"
-        >
-          {theme === 'light' ? <Moon className="h-4.5 w-4.5" /> : <Sun className="h-4.5 w-4.5" />}
-        </button>
+        <div className="flex items-center">
+          <button
+            type="button"
+            onClick={onToggleTheme}
+            aria-label="Toggle color theme"
+            className="flex h-10 w-10 items-center justify-end rounded-xl text-[#5F6368] hover:bg-[#F1F3F4] dark:text-[#9AA0A6] dark:hover:bg-[#1F2735]"
+          >
+            {theme === 'light' ? <Moon className="h-4.5 w-4.5" /> : <Sun className="h-4.5 w-4.5" />}
+          </button>
+          <button
+              type="button"
+              onClick={() => setMobileMenuOpen((v) => !v)}
+              aria-label={mobileMenuOpen ? 'Close navigation menu' : 'Open navigation menu'}
+              className="flex h-10 w-8 items-center justify-end rounded-xl text-[#5F6368] hover:bg-[#F1F3F4] dark:text-[#9AA0A6] dark:hover:bg-[#1F2735]"
+            >
+              {mobileMenuOpen ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
+            </button>
+          </div>
       </header>
 
       {mobileMenuOpen && (
@@ -207,7 +217,7 @@ export function StudioShell({
         </div>
       )}
 
-      <main className="flex min-w-0 flex-1 flex-col pb-16 lg:pb-0 justify-center pl-16">
+      <main className="flex min-w-0 flex-1 flex-col pb-16 lg:pb-0 justify-center xl:pl-16 lg:pl-10 md:pl-0 bg-[#F8FAFD] dark:bg-[#0F141C] lg:bg-transparent lg:dark:bg-transparent">
         {children}
       </main>
 
