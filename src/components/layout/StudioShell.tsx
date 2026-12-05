@@ -76,7 +76,7 @@ export function StudioShell({
 
   return (
     // <div className="flex flex-col bg-[#F8FAFD] text-[#202124] dark:bg-[#0F141C] dark:text-[#F1F3F4] lg:flex-row overflow-y-hidden h-dvh">
-    <div className="flex flex-col bg-white text-[#202124] dark:bg-[#171E29] dark:text-[#F1F3F4] lg:flex-row overflow-y-hidden h-dvh xl:p-[90px] lg:px-[40px] lg:py-[50px] md:p-0">
+    <div className="flex flex-col bg-white text-[#202124] dark:bg-[#171E29] dark:text-[#F1F3F4] lg:flex-row overflow-y-hidden h-dvh xl:p-[60px] lg:px-[30px] lg:py-[30px] md:p-0">
       <aside className="hidden lg:flex justify-between lg:w-60 lg:shrink-0 lg:flex-col lg:bg-white dark:lg:border-[#2B3340] dark:lg:bg-[#171E29]">
         <div className="">
           <div className="flex h-16 items-center gap-3 border-b border-[#DADCE0] dark:border-[#2B3340]">
@@ -217,9 +217,13 @@ export function StudioShell({
         </div>
       )}
 
-      <main className="flex min-w-0 flex-1 flex-col pb-16 lg:pb-0 justify-center xl:pl-16 lg:pl-10 md:pl-0 bg-[#F8FAFD] dark:bg-[#0F141C] lg:bg-transparent lg:dark:bg-transparent">
-        {children}
-      </main>
+      <div className="bg-[#F8FAFD] dark:bg-[#0F141C] rounded-4xl w-full max-w-[1500px] my-0 xl:ml-16 lg:ml-10 md:ml-0">
+        <div className="mx-auto w-full lg:my-12 my-0 lg:py-0 md:py-8 py-6 overflow-y-auto studio-scroll lg:h-[calc(100dvh-215px)] h-[calc(100dvh-110px)]">
+          <main className="flex min-w-0 flex-1 flex-col pb-16 lg:pb-0 justify-center bg-[#F8FAFD] dark:bg-[#0F141C] lg:bg-transparent lg:dark:bg-transparent">
+            {children}
+          </main>
+        </div>
+      </div>
 
       <nav
         aria-label="Quick studio tools"

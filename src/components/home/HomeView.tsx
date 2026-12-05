@@ -109,8 +109,8 @@ export function HomeView({
   onOpenProject,
 }: HomeViewProps) {
   return (
-    <div className="bg-[#F8FAFD] dark:bg-[#0F141C] rounded-4xl w-full max-w-[1500px] lg:my-4 my-0 ">
-      <div className="mx-auto w-full lg:my-12 my-0 lg:py-0 md:py-8 py-6 overflow-y-auto studio-scroll lg:h-[calc(100dvh-200px)] h-[calc(100dvh-110px)]">
+    // <div className="bg-[#F8FAFD] dark:bg-[#0F141C] rounded-4xl w-full max-w-[1500px] lg:my-4 my-0 ">
+    //   <div className="mx-auto w-full lg:my-12 my-0 lg:py-0 md:py-8 py-6 overflow-y-auto studio-scroll lg:h-[calc(100dvh-250px)] h-[calc(100dvh-110px)]">
         <div className="w-full pl-4 pr-3 sm:pl-6 sm:pr-4 md:pl-8 md:pr-6 lg:pl-12 lg:pr-10 ">
           {/* Hero Header & Upload Zone */}
           <section className="space-y-6">
@@ -287,7 +287,5 @@ export function HomeView({
             )}
           </section>
         </div>
-      </div>
-    </div>
   );
 }

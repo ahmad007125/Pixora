@@ -28,7 +28,7 @@ export function StudioBottomDrawer({
   return (
     <div
       style={{ transform: open ? 'translateY(0)' : `translateY(calc(100% - ${HANDLE}))` }}
-      className="pointer-events-none absolute inset-x-0 bottom-0 z-40 flex flex-col transition-transform duration-500 ease-[cubic-bezier(0.22,1,0.36,1)]"
+      className={`pointer-events-none absolute inset-x-0 bottom-0 z-40 flex flex-col transition-transform duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] ${ open ? 'drawer-open' : 'drawer-closed'}`}
     >
       <button
         type="button"

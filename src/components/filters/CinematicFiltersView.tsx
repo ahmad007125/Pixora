@@ -158,8 +158,8 @@ export function CinematicFiltersView({
 
   if (!loadedImage || !imageElement) {
     return (
-      <div className="bg-[#F8FAFD] dark:bg-[#0F141C] rounded-4xl w-full max-w-[1500px] lg:my-4 my-0 ">
-        <div className="mx-auto w-full lg:my-12 my-0 lg:py-0 md:py-8 py-6 overflow-y-auto studio-scroll lg:h-[calc(100dvh-200px)] h-[calc(100dvh-110px)]">
+      // <div className="bg-[#F8FAFD] dark:bg-[#0F141C] rounded-4xl w-full max-w-[1500px] lg:my-4 my-0 ">
+      //   <div className="mx-auto w-full lg:my-12 my-0 lg:py-0 md:py-8 py-6 overflow-y-auto studio-scroll lg:h-[calc(100dvh-250px)] h-[calc(100dvh-110px)]">
           <div className="w-full pl-4 pr-3 sm:pl-6 sm:pr-4 md:pl-8 md:pr-6 lg:pl-12 lg:pr-10 ">
             <div className="mb-6">
               <h1 className="font-display text-2xl font-bold text-[#202124] dark:text-[#F1F3F4]">
@@ -180,8 +180,6 @@ export function CinematicFiltersView({
               onSampleSelected={(sample) => void onSelectSample(sample)}
             />
           </div>
-        </div>
-      </div>
     );
   }
 
@@ -263,7 +261,7 @@ export function CinematicFiltersView({
         {/* Live Canvas Viewport + Preset Strip */}
         <div className="studio-scroll flex min-h-0 min-w-0 flex-1 flex-col overflow-y-auto bg-[#EFF3F8] dark:bg-[#0B0F16]">
           <div className="flex min-h-0 flex-1 items-center justify-center p-4 sm:p-8">
-            <div className="relative inline-block overflow-hidden rounded-lg shadow-lg">
+            <div className="relative inline-block overflow-hidden rounded-lg shadow-lg h-full">
               <canvas
                 ref={editor.previewCanvasRef}
                 className="block max-h-full max-w-full object-contain checkerboard-bg"
