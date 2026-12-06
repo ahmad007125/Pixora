@@ -25,7 +25,7 @@ export function SettingsView({
 
   return (
     <div className="flex min-h-0 w-full max-w-[1600px] flex-1 flex-col overflow-hidden bg-[#F8FAFD] dark:bg-[#0F141C] lg:rounded-4xl">
-      <div className="studio-scroll flex-1 overflow-y-auto px-4 py-6 sm:px-6 md:px-8 lg:px-10 lg:py-8">
+      <div className="studio-scroll flex-1 overflow-y-auto px-4 my-6 sm:px-6 md:px-8 lg:px-10 lg:my-8">
         <div className="mx-auto w-full max-w-[1040px] space-y-6">
           <div>
             <h1 className="font-display text-2xl font-bold text-[#202124] dark:text-[#F1F3F4]">

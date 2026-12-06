@@ -27,7 +27,7 @@ export function BlogArticle({ post, related }: { post: BlogPost; related: BlogPo
 
   return (
     <div className="flex min-h-0 w-full max-w-[1600px] flex-1 flex-col overflow-hidden bg-[#F8FAFD] dark:bg-[#0F141C] lg:rounded-4xl">
-      <div className="studio-scroll flex-1 overflow-y-auto px-4 py-6 sm:px-6 md:px-8 lg:px-10 lg:py-8">
+      <div className="studio-scroll flex-1 overflow-y-auto px-4 my-6 sm:px-6 md:px-8 lg:px-10 lg:my-8">
         <div className="mx-auto w-full max-w-[920px]">
           <article className="w-full">
             <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />

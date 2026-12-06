@@ -217,9 +217,13 @@ export function StudioShell({
         </div>
       )}
 
-      <main className="flex min-h-0 min-w-0 flex-1 flex-col overflow-hidden bg-[#F8FAFD] pb-14 dark:bg-[#0F141C] lg:bg-transparent lg:pb-0 lg:pl-6 xl:pl-8 lg:dark:bg-transparent">
-        {children}
-      </main>
+      {/* <div className="flex min-h-0 w-full max-w-[1600px] flex-1 flex-col overflow-hidden bg-[#F8FAFD] dark:bg-[#0F141C] lg:rounded-4xl">
+        <div className="studio-scroll flex-1 overflow-y-auto px-4 my-6 sm:px-6 md:px-8 lg:px-10 lg:my-8"> */}
+          <main className="flex min-h-0 min-w-0 flex-1 flex-col overflow-hidden bg-[#F8FAFD] pb-14 dark:bg-[#0F141C] lg:bg-transparent lg:pb-0 lg:pl-6 xl:pl-8 lg:dark:bg-transparent">
+            {children}
+          </main> 
+        {/* </div>
+      </div> */}
 
       <nav
         aria-label="Quick studio tools"
