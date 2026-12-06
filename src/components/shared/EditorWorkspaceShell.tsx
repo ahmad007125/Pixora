@@ -116,7 +116,7 @@ export function EditorWorkspaceShell({
             desktopOpen
               ? isFullscreen
                 ? 'w-84 border-l border-[#DADCE0] opacity-100 dark:border-[#2B3340]'
-                : 'ml-6 w-80 2xl:w-84 opacity-100'
+                : 'ml-8 w-80 2xl:w-84 opacity-100'
               : 'pointer-events-none ml-0 w-0 opacity-0'
           }`}
         >
@@ -125,7 +125,7 @@ export function EditorWorkspaceShell({
               isFullscreen ? 'w-84' : 'w-80 2xl:w-84'
             } ${desktopOpen ? 'translate-x-0' : 'translate-x-6'}`}
           >
-            <div className="flex h-14 shrink-0 items-center justify-between border-b border-[#DADCE0] px-4 dark:border-[#2B3340]">
+            <div className="flex h-14 shrink-0 items-center justify-between border-b border-[#DADCE0] dark:border-[#2B3340]">
               <span className="font-display text-sm font-semibold text-[#202124] dark:text-[#F1F3F4]">
                 {inspectorTitle}
               </span>

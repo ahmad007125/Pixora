@@ -474,7 +474,7 @@ export function PhotoEditorView({
 
   const inspectorPanel = (
     <>
-      <div className="grid shrink-0 grid-cols-2 gap-1 border-b border-[#DADCE0] p-2 dark:border-[#2B3340]">
+      <div className="grid shrink-0 grid-cols-2 gap-1 border-b border-[#DADCE0] py-2 px-0 dark:border-[#2B3340]">
         <button
           type="button"
           onClick={() => {
@@ -504,7 +504,7 @@ export function PhotoEditorView({
         </button>
       </div>
 
-      <div className="studio-scroll flex-1 overflow-y-auto overscroll-contain p-4">
+      <div className="studio-scroll flex-1 overflow-y-auto overscroll-contain py-4 pr-2">
         {rightTab === 'adjust' ? (
           <div className="space-y-6">
             {ADJUSTMENT_GROUPS.map((group) => (
