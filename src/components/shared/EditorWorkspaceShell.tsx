@@ -152,7 +152,7 @@ export function EditorWorkspaceShell({
           }`}
         >
           <div
-            className={`fixed inset-0 bg-black/35 backdrop-blur-[1px] transition-opacity duration-300 ease-[cubic-bezier(0.16,1,0.3,1)] ${
+            className={`fixed inset-0 transition-opacity duration-300 ease-[cubic-bezier(0.16,1,0.3,1)] ${
               mobileOpen ? 'opacity-100' : 'opacity-0'
             }`}
             onClick={onCloseMobile}
