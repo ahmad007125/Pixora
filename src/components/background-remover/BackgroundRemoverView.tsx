@@ -3,12 +3,16 @@
 import React, { useEffect, useRef, useState } from 'react';
 import {
   AlertCircle,
+  CheckSquare,
   Columns2,
   Download,
   Eraser,
   Image as ImageIcon,
+  Layers,
   Palette,
   RefreshCw,
+  SlidersHorizontal,
+  Sparkles,
 } from 'lucide-react';
 import { fitAspectSize, useElementSize } from '../../hooks/useElementSize';
 import {
@@ -24,6 +28,11 @@ import { LoadedImage } from '../../types/image';
 import { ComparisonSliderOverlay } from '../shared/ComparisonSlider';
 import { DropzoneUpload } from '../shared/DropzoneUpload';
 import { EditorWorkspaceShell, useEditorDrawerState } from '../shared/EditorWorkspaceShell';
+import {
+  MobileDockShell,
+  MobileOptionButton,
+  MobileProgressSlider,
+} from '../shared/MobileStudioControls';
 
 const BG_SWATCHES = ['#FFFFFF', '#F8FAFD', '#E8F0FE', '#FCE8E6', '#E6F4EA', '#FEF7E0', '#202124', '#0F141C'];
 
@@ -48,6 +57,7 @@ export function BackgroundRemoverView() {
   const [replacement, setReplacement] = useState<BgReplacementConfig>({ type: 'transparent' });
   const [customSolidColor, setCustomSolidColor] = useState('#E8F0FE');
   const [edgeFeather, setEdgeFeather] = useState(0);
+  const [mobileBgTool, setMobileBgTool] = useState<'solid' | 'gradient' | 'feather' | null>(null);
   const [compareMode, setCompareMode] = useState(false);
   const [comparePos, setComparePos] = useState(50);
 
@@ -410,6 +420,149 @@ export function BackgroundRemoverView() {
     </div>
   );
 
+  const mobileInspectorPanel = (
+    <MobileDockShell
+      optionsStrip={
+        <>
+          <MobileOptionButton
+            label={cutoutEl ? 'Re-cut' : 'Remove BG'}
+            icon={<Eraser className="h-4.5 w-4.5" />}
+            active={isProcessing}
+            onClick={() => void handleRunRemoval()}
+          />
+          <MobileOptionButton
+            label="Transparent"
+            icon={<CheckSquare className="h-4.5 w-4.5" />}
+            active={replacement.type === 'transparent' && Boolean(cutoutEl)}
+            onClick={() => {
+              if (!cutoutEl) return;
+              setMobileBgTool(null);
+              setReplacement({ type: 'transparent' });
+            }}
+          />
+          <MobileOptionButton
+            label="Color"
+            icon={<Palette className="h-4.5 w-4.5" />}
+            active={mobileBgTool === 'solid'}
+            modified={replacement.type === 'solid'}
+            onClick={() => setMobileBgTool((prev) => (prev === 'solid' ? null : 'solid'))}
+          />
+          <MobileOptionButton
+            label="Gradient"
+            icon={<Layers className="h-4.5 w-4.5" />}
+            active={mobileBgTool === 'gradient'}
+            modified={replacement.type === 'gradient'}
+            onClick={() => setMobileBgTool((prev) => (prev === 'gradient' ? null : 'gradient'))}
+          />
+          <MobileOptionButton
+            label="Photo"
+            icon={<ImageIcon className="h-4.5 w-4.5" />}
+            modified={replacement.type === 'image'}
+            onClick={() => {
+              if (!cutoutEl) return;
+              customBgInputRef.current?.click();
+            }}
+          />
+          <MobileOptionButton
+            label="Feather"
+            icon={<SlidersHorizontal className="h-4.5 w-4.5" />}
+            active={mobileBgTool === 'feather'}
+            modified={edgeFeather > 0}
+            onClick={() => setMobileBgTool((prev) => (prev === 'feather' ? null : 'feather'))}
+          />
+        </>
+      }
+      activeControl={
+        !cutoutEl && mobileBgTool ? (
+          <p className="text-center text-xs text-[#5F6368] dark:text-[#9AA0A6]">
+            Run <span className="font-semibold">Remove BG</span> first to customize backdrops.
+          </p>
+        ) : mobileBgTool === 'solid' ? (
+          <div className="studio-scroll flex items-center gap-2 overflow-x-auto py-0.5">
+            {BG_SWATCHES.map((hex) => (
+              <button
+                key={hex}
+                type="button"
+                onClick={() => setReplacement({ type: 'solid', color: hex })}
+                style={{ backgroundColor: hex }}
+                aria-label={`Solid color ${hex}`}
+                className={`h-7 w-7 shrink-0 rounded-full border ${
+                  replacement.type === 'solid' && replacement.color === hex
+                    ? 'ring-2 ring-[#4285F4] ring-offset-2'
+                    : 'border-[#DADCE0]'
+                }`}
+              />
+            ))}
+            <label className="flex h-7 shrink-0 cursor-pointer items-center rounded-full border border-[#DADCE0] px-2.5 text-[11px] font-medium dark:border-[#2B3340]">
+              <span>Custom</span>
+              <input
+                type="color"
+                value={customSolidColor}
+                onChange={(e) => {
+                  setCustomSolidColor(e.target.value);
+                  setReplacement({ type: 'solid', color: e.target.value });
+                }}
+                className="sr-only"
+              />
+            </label>
+          </div>
+        ) : mobileBgTool === 'gradient' ? (
+          <div className="studio-scroll flex items-center gap-2 overflow-x-auto py-0.5">
+            {BG_GRADIENTS.map((g) => (
+              <button
+                key={g.id}
+                type="button"
+                onClick={() =>
+                  setReplacement({
+                    type: 'gradient',
+                    from: g.from,
+                    to: g.to,
+                    angleDeg: g.angle,
+                  })
+                }
+                style={{ background: `linear-gradient(${g.angle}deg, ${g.from}, ${g.to})` }}
+                className="h-8 shrink-0 rounded-xl border border-[#DADCE0] px-2.5 text-[11px] font-medium text-[#202124] shadow-2xs dark:border-[#2B3340]"
+              >
+                <span className="rounded bg-white/80 px-1.5 py-0.5">{g.label}</span>
+              </button>
+            ))}
+          </div>
+        ) : mobileBgTool === 'feather' ? (
+          <MobileProgressSlider
+            label="Edge Softness"
+            value={edgeFeather}
+            min={0}
+            max={6}
+            step={0.5}
+            defaultValue={0}
+            formatValue={(v) => `${v.toFixed(1)}px`}
+            onChange={(v) => setEdgeFeather(v)}
+            onReset={() => setEdgeFeather(0)}
+            onCollapse={() => setMobileBgTool(null)}
+          />
+        ) : undefined
+      }
+      footerLeft={
+        cutoutEl ? (
+          <button
+            type="button"
+            onClick={handleDownloadPng}
+            className="inline-flex h-7 items-center gap-1 rounded-full bg-[#34A853] px-3 text-xs font-semibold text-white hover:bg-[#2B9348]"
+          >
+            <Download className="h-3 w-3" />
+            <span>Save PNG</span>
+          </button>
+        ) : (
+          <span className="inline-flex items-center gap-1 px-1 text-[11px] text-[#5F6368] dark:text-[#9AA0A6]">
+            <Sparkles className="h-3 w-3 text-[#4285F4]" />
+            <span>On-device AI cutout</span>
+          </span>
+        )
+      }
+      onDone={drawer.closeMobile}
+    />
+  );
+
   return (
     <>
       <input
@@ -472,6 +625,7 @@ export function BackgroundRemoverView() {
           </>
         }
         inspector={inspectorPanel}
+        mobileInspector={mobileInspectorPanel}
         inspectorTitle="Background Studio"
         desktopOpen={drawer.desktopOpen}
         mobileOpen={drawer.mobileOpen}
@@ -480,7 +634,7 @@ export function BackgroundRemoverView() {
       >
         <div
           ref={stageContainer.ref}
-          className="flex min-h-0 flex-1 items-center justify-center overflow-hidden bg-[#EFF3F8] p-3 sm:p-5 dark:bg-[#0B0F16]"
+          className="flex min-h-0 flex-1 items-center justify-center overflow-hidden bg-[#EFF3F8] p-2 sm:p-5 dark:bg-[#0B0F16]"
         >
           <div
             style={

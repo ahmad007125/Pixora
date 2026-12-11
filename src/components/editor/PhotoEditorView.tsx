@@ -3,14 +3,23 @@
 import React, { useEffect, useRef, useState } from 'react';
 import {
   Aperture,
+  Blend,
   Check,
+  CircleDashed,
   Columns2,
+  Compass,
+  Contrast,
   Crop,
   Download,
+  Droplets,
   FlipHorizontal2,
   FlipVertical2,
+  Gauge,
+  Lock,
   Maximize2,
   Minimize2,
+  Moon,
+  Palette,
   Plus,
   Redo2,
   RefreshCw,
@@ -18,8 +27,15 @@ import {
   RotateCw,
   Save,
   SlidersHorizontal,
+  Sparkles,
+  Sun,
+  SunMedium,
+  Thermometer,
   Trash2,
+  Triangle,
   Undo2,
+  Unlock,
+  Waves,
   ZoomIn,
   ZoomOut,
 } from 'lucide-react';
@@ -43,6 +59,11 @@ import { ConfirmDialog } from '../shared/ConfirmDialog';
 import { DropzoneUpload } from '../shared/DropzoneUpload';
 import { EditorWorkspaceShell, useEditorDrawerState } from '../shared/EditorWorkspaceShell';
 import { ExportModal } from '../shared/ExportModal';
+import {
+  MobileDockShell,
+  MobileOptionButton,
+  MobileProgressSlider,
+} from '../shared/MobileStudioControls';
 
 interface PhotoEditorViewProps {
   editor: ReturnType<typeof useImageEditor>;
@@ -67,6 +88,34 @@ interface SliderSpec {
   max: number;
   step?: number;
 }
+
+type MobileEditorTab = 'all' | 'light' | 'color' | 'detail' | 'crop' | 'transform' | 'resize';
+
+const ADJUSTMENT_ICON_MAP: Record<keyof ImageAdjustments, React.ReactNode> = {
+  exposure: <SunMedium className="h-4.5 w-4.5" />,
+  brightness: <Sun className="h-4.5 w-4.5" />,
+  contrast: <Contrast className="h-4.5 w-4.5" />,
+  highlights: <Sparkles className="h-4.5 w-4.5" />,
+  shadows: <Moon className="h-4.5 w-4.5" />,
+  gamma: <Gauge className="h-4.5 w-4.5" />,
+  saturation: <Droplets className="h-4.5 w-4.5" />,
+  temperature: <Thermometer className="h-4.5 w-4.5" />,
+  tint: <Palette className="h-4.5 w-4.5" />,
+  hue: <Blend className="h-4.5 w-4.5" />,
+  sharpness: <Triangle className="h-4.5 w-4.5" />,
+  blur: <Waves className="h-4.5 w-4.5" />,
+  vignette: <CircleDashed className="h-4.5 w-4.5" />,
+};
+
+const MOBILE_EDITOR_TABS: { id: MobileEditorTab; label: string }[] = [
+  { id: 'all', label: 'All' },
+  { id: 'light', label: 'Light' },
+  { id: 'color', label: 'Color' },
+  { id: 'detail', label: 'Detail' },
+  { id: 'crop', label: 'Crop' },
+  { id: 'transform', label: 'Transform' },
+  { id: 'resize', label: 'Resize' },
+];
 
 const ADJUSTMENT_GROUPS: { title: string; items: SliderSpec[] }[] = [
   {
@@ -115,6 +164,9 @@ export function PhotoEditorView({
   onOpenInFilters,
 }: PhotoEditorViewProps) {
   const [rightTab, setRightTab] = useState<'adjust' | 'transform'>('adjust');
+  const [mobileTab, setMobileTab] = useState<MobileEditorTab>('all');
+  const [selectedMobileAdjust, setSelectedMobileAdjust] = useState<keyof ImageAdjustments | null>(null);
+  const [mobileStraightenOpen, setMobileStraightenOpen] = useState(false);
   const [compareMode, setCompareMode] = useState(false);
   const [comparePos, setComparePos] = useState(50);
   const [zoom, setZoom] = useState(1);
@@ -345,7 +397,7 @@ export function PhotoEditorView({
 
   const toolbarContent = (
     <div className="flex flex-wrap items-center justify-between gap-2">
-      <div className="flex min-w-0 items-center gap-2.5">
+      <div className="flex min-w-0 items-center gap-2.5 hidden">
         <input
           type="text"
           value={editor.projectName}
@@ -803,6 +855,316 @@ export function PhotoEditorView({
     </>
   );
 
+  const allSliderSpecs = ADJUSTMENT_GROUPS.flatMap((g) => g.items);
+  const mobileVisibleSliders: SliderSpec[] =
+    mobileTab === 'light'
+      ? ADJUSTMENT_GROUPS[0].items
+      : mobileTab === 'color'
+        ? ADJUSTMENT_GROUPS[1].items
+        : mobileTab === 'detail'
+          ? ADJUSTMENT_GROUPS[2].items
+          : mobileTab === 'all'
+            ? allSliderSpecs
+            : [];
+  const activeMobileSpec =
+    mobileVisibleSliders.find((s) => s.key === selectedMobileAdjust) ?? null;
+
+  const hasAnyAdjustment =
+    allSliderSpecs.some((s) => docState.adjustments[s.key] !== DEFAULT_ADJUSTMENTS[s.key]) ||
+    docState.transform.straighten !== 0 ||
+    docState.transform.rotate90 !== 0 ||
+    docState.transform.flipH ||
+    docState.transform.flipV;
+
+  const mobileInspectorPanel = (
+    <MobileDockShell
+      tabs={MOBILE_EDITOR_TABS.map((tab) => {
+        const active = mobileTab === tab.id;
+        return (
+          <button
+            key={tab.id}
+            type="button"
+            onClick={() => {
+              setMobileTab(tab.id);
+              if (tab.id !== 'crop' && editor.isCropping) {
+                editor.setIsCropping(false);
+              }
+              if (tab.id !== 'transform') {
+                setMobileStraightenOpen(false);
+              }
+              if (tab.id === 'light' || tab.id === 'color' || tab.id === 'detail') {
+                const idx = tab.id === 'light' ? 0 : tab.id === 'color' ? 1 : 2;
+                const keys = ADJUSTMENT_GROUPS[idx].items.map((i) => i.key);
+                if (selectedMobileAdjust && !keys.includes(selectedMobileAdjust)) {
+                  setSelectedMobileAdjust(null);
+                }
+              }
+            }}
+            className={`shrink-0 whitespace-nowrap rounded-full px-3 py-1 text-xs font-semibold transition-colors ${
+              active
+                ? 'bg-[#E8F0FE] text-[#1A73E8] dark:bg-[#4285F4]/22 dark:text-[#8AB4F8]'
+                : 'text-[#5F6368] hover:bg-[#F1F3F4] dark:text-[#9AA0A6] dark:hover:bg-[#1F2735]'
+            }`}
+          >
+            {tab.label}
+          </button>
+        );
+      })}
+      optionsStrip={
+        mobileTab === 'crop' ? (
+          <>
+            <MobileOptionButton
+              label={editor.isCropping ? 'Cropping' : 'Crop Box'}
+              icon={<Crop className="h-4.5 w-4.5" />}
+              active={editor.isCropping}
+              onClick={() => editor.setIsCropping(!editor.isCropping)}
+            />
+            {ASPECT_RATIO_PRESETS.map((preset) => {
+              const active = docState.transform.aspectRatio === preset.id;
+              return (
+                <MobileOptionButton
+                  key={preset.id}
+                  label={preset.label}
+                  icon={
+                    <span className="font-mono-num text-[10px] font-bold tracking-tight">
+                      {preset.id === 'original'
+                        ? 'ORIG'
+                        : preset.id === 'freeform'
+                          ? 'FREE'
+                          : preset.label}
+                    </span>
+                  }
+                  active={active}
+                  onClick={() => handleApplyAspectPreset(preset.id)}
+                />
+              );
+            })}
+          </>
+        ) : mobileTab === 'transform' ? (
+          <>
+            <MobileOptionButton
+              label="Rotate L"
+              icon={<RotateCcw className="h-4.5 w-4.5" />}
+              onClick={() =>
+                editor.updateTransform((prev) => ({
+                  ...prev,
+                  rotate90: (((prev.rotate90 - 90 + 360) % 360) as 0 | 90 | 180 | 270),
+                  resizeWidth: null,
+                  resizeHeight: null,
+                }))
+              }
+            />
+            <MobileOptionButton
+              label="Rotate R"
+              icon={<RotateCw className="h-4.5 w-4.5" />}
+              onClick={() =>
+                editor.updateTransform((prev) => ({
+                  ...prev,
+                  rotate90: (((prev.rotate90 + 90) % 360) as 0 | 90 | 180 | 270),
+                  resizeWidth: null,
+                  resizeHeight: null,
+                }))
+              }
+            />
+            <MobileOptionButton
+              label="Flip H"
+              icon={<FlipHorizontal2 className="h-4.5 w-4.5" />}
+              active={docState.transform.flipH}
+              onClick={() =>
+                editor.updateTransform((prev) => ({ ...prev, flipH: !prev.flipH }))
+              }
+            />
+            <MobileOptionButton
+              label="Flip V"
+              icon={<FlipVertical2 className="h-4.5 w-4.5" />}
+              active={docState.transform.flipV}
+              onClick={() =>
+                editor.updateTransform((prev) => ({ ...prev, flipV: !prev.flipV }))
+              }
+            />
+            <MobileOptionButton
+              label="Straighten"
+              icon={<Compass className="h-4.5 w-4.5" />}
+              active={mobileStraightenOpen}
+              modified={docState.transform.straighten !== 0}
+              onClick={() => setMobileStraightenOpen((v) => !v)}
+            />
+          </>
+        ) : mobileTab === 'resize' ? (
+          <div className="flex w-full items-end gap-2 py-0.5">
+            <div className="min-w-0 flex-1">
+              <label className="mb-1 block text-[10px] font-medium text-[#5F6368] dark:text-[#9AA0A6]">
+                Width (px)
+              </label>
+              <input
+                type="number"
+                min={16}
+                max={8000}
+                value={outDims.width}
+                onChange={(e) => {
+                  const nextW = Math.max(16, Math.min(8000, Number(e.target.value) || 16));
+                  const ratio = outDims.height / Math.max(1, outDims.width);
+                  editor.updateTransform((prev) => ({
+                    ...prev,
+                    resizeWidth: nextW,
+                    resizeHeight: prev.lockResizeAspect
+                      ? Math.max(16, Math.round(nextW * ratio))
+                      : outDims.height,
+                  }));
+                }}
+                className="font-mono-num h-9 w-full rounded-xl border border-[#DADCE0] bg-[#F8FAFD] px-2.5 text-xs text-[#202124] dark:border-[#2B3340] dark:bg-[#0F141C] dark:text-[#F1F3F4]"
+              />
+            </div>
+            <div className="min-w-0 flex-1">
+              <label className="mb-1 block text-[10px] font-medium text-[#5F6368] dark:text-[#9AA0A6]">
+                Height (px)
+              </label>
+              <input
+                type="number"
+                min={16}
+                max={8000}
+                value={outDims.height}
+                onChange={(e) => {
+                  const nextH = Math.max(16, Math.min(8000, Number(e.target.value) || 16));
+                  const ratio = outDims.width / Math.max(1, outDims.height);
+                  editor.updateTransform((prev) => ({
+                    ...prev,
+                    resizeHeight: nextH,
+                    resizeWidth: prev.lockResizeAspect
+                      ? Math.max(16, Math.round(nextH * ratio))
+                      : outDims.width,
+                  }));
+                }}
+                className="font-mono-num h-9 w-full rounded-xl border border-[#DADCE0] bg-[#F8FAFD] px-2.5 text-xs text-[#202124] dark:border-[#2B3340] dark:bg-[#0F141C] dark:text-[#F1F3F4]"
+              />
+            </div>
+            <button
+              type="button"
+              onClick={() =>
+                editor.updateTransform((prev) => ({
+                  ...prev,
+                  lockResizeAspect: !prev.lockResizeAspect,
+                }))
+              }
+              title={docState.transform.lockResizeAspect ? 'Aspect locked' : 'Aspect unlocked'}
+              aria-label="Toggle resize aspect lock"
+              className={`flex h-9 shrink-0 items-center gap-1 rounded-xl border px-2.5 text-xs font-medium ${
+                docState.transform.lockResizeAspect
+                  ? 'border-[#4285F4]/40 bg-[#E8F0FE] text-[#1A73E8] dark:border-[#8AB4F8]/40 dark:bg-[#4285F4]/20 dark:text-[#8AB4F8]'
+                  : 'border-[#DADCE0] text-[#5F6368] dark:border-[#2B3340] dark:text-[#9AA0A6]'
+              }`}
+            >
+              {docState.transform.lockResizeAspect ? (
+                <Lock className="h-3.5 w-3.5" />
+              ) : (
+                <Unlock className="h-3.5 w-3.5" />
+              )}
+              <span>{docState.transform.lockResizeAspect ? 'Lock' : 'Free'}</span>
+            </button>
+          </div>
+        ) : (
+          mobileVisibleSliders.map((item) => {
+            const val = docState.adjustments[item.key];
+            const isModified = val !== DEFAULT_ADJUSTMENTS[item.key];
+            const isSelected = selectedMobileAdjust === item.key;
+            return (
+              <MobileOptionButton
+                key={item.key}
+                label={item.label}
+                icon={ADJUSTMENT_ICON_MAP[item.key]}
+                active={isSelected}
+                modified={isModified}
+                onClick={() =>
+                  setSelectedMobileAdjust((prev) => (prev === item.key ? null : item.key))
+                }
+              />
+            );
+          })
+        )
+      }
+      activeControl={
+        mobileTab === 'crop' && editor.isCropping ? (
+          <div className="flex items-center justify-between gap-2">
+            <span className="truncate text-xs text-[#5F6368] dark:text-[#9AA0A6]">
+              Drag corners on photo to crop
+            </span>
+            <div className="flex items-center gap-1.5 shrink-0">
+              <button
+                type="button"
+                onClick={() => editor.setIsCropping(false)}
+                className="h-7 rounded-full px-2.5 text-xs font-medium text-[#5F6368] hover:bg-[#E8EAED] dark:text-[#9AA0A6]"
+              >
+                Cancel
+              </button>
+              <button
+                type="button"
+                onClick={() => {
+                  editor.updateTransform((prev) => ({
+                    ...prev,
+                    crop: draftCrop,
+                    resizeWidth: null,
+                    resizeHeight: null,
+                  }));
+                  editor.setIsCropping(false);
+                }}
+                className="inline-flex h-7 items-center gap-1 rounded-full bg-[#34A853] px-3 text-xs font-semibold text-white hover:bg-[#2B9348]"
+              >
+                <Check className="h-3.5 w-3.5" />
+                <span>Apply</span>
+              </button>
+            </div>
+          </div>
+        ) : mobileTab === 'transform' && mobileStraightenOpen ? (
+          <MobileProgressSlider
+            label="Straighten"
+            value={docState.transform.straighten}
+            min={-45}
+            max={45}
+            step={0.5}
+            defaultValue={0}
+            formatValue={(v) => `${v > 0 ? '+' : ''}${v.toFixed(1)}°`}
+            onChange={(v) =>
+              editor.updateTransform((prev) => ({ ...prev, straighten: v }), false)
+            }
+            onCommit={() => editor.commitAdjustmentSnapshot()}
+            onReset={() => editor.updateTransform((prev) => ({ ...prev, straighten: 0 }))}
+            onCollapse={() => setMobileStraightenOpen(false)}
+          />
+        ) : activeMobileSpec ? (
+          <MobileProgressSlider
+            label={activeMobileSpec.label}
+            value={docState.adjustments[activeMobileSpec.key]}
+            min={activeMobileSpec.min}
+            max={activeMobileSpec.max}
+            step={activeMobileSpec.step}
+            defaultValue={DEFAULT_ADJUSTMENTS[activeMobileSpec.key]}
+            onChange={(val) => editor.updateAdjustment(activeMobileSpec.key, val, false)}
+            onCommit={() => editor.commitAdjustmentSnapshot()}
+            onReset={() => editor.resetSingleAdjustment(activeMobileSpec.key)}
+            onCollapse={() => setSelectedMobileAdjust(null)}
+          />
+        ) : undefined
+      }
+      footerLeft={
+        hasAnyAdjustment ? (
+          <button
+            type="button"
+            onClick={() => setResetConfirmOpen(true)}
+            className="inline-flex h-7 items-center gap-1 rounded-full px-2.5 text-xs font-medium text-[#5F6368] hover:bg-[#F1F3F4] hover:text-[#EA4335] dark:text-[#9AA0A6] dark:hover:bg-[#1F2735]"
+          >
+            <RotateCcw className="h-3 w-3" />
+            <span>Reset all</span>
+          </button>
+        ) : (
+          <span className="font-mono-num px-1 text-[11px] text-[#5F6368] dark:text-[#9AA0A6]">
+            {outDims.width} × {outDims.height}px
+          </span>
+        )
+      }
+      onDone={drawer.closeMobile}
+    />
+  );
+
   return (
     <>
       <input
@@ -841,6 +1203,7 @@ export function PhotoEditorView({
           )
         }
         inspector={inspectorPanel}
+        mobileInspector={mobileInspectorPanel}
         inspectorTitle="Photo Adjustments"
         desktopOpen={drawer.desktopOpen}
         mobileOpen={drawer.mobileOpen}
@@ -851,7 +1214,7 @@ export function PhotoEditorView({
         {/* Scrollable Canvas Stage */}
         <div
           ref={stageContainer.ref}
-          className="studio-scroll relative flex min-h-0 flex-1 overflow-auto bg-[#EFF3F8] p-3 sm:p-5 dark:bg-[#0B0F16]"
+          className="studio-scroll relative flex min-h-0 flex-1 overflow-auto bg-[#EFF3F8] p-2 sm:p-5 dark:bg-[#0B0F16]"
         >
           <div
             ref={cropStageRef}
@@ -948,7 +1311,11 @@ export function PhotoEditorView({
         </div>
 
         {/* Non-overlapping Bottom Stage Controls (Zoom, Crop Apply, Photo Queue) */}
-        <div className="flex shrink-0 flex-wrap items-center justify-between gap-2 border-t border-[#DADCE0] bg-white px-3 py-2 sm:px-4 dark:border-[#2B3340] dark:bg-[#171E29]">
+        <div
+          className={`shrink-0 flex-wrap items-center justify-between gap-2 border-t border-[#DADCE0] bg-white px-3 py-2 sm:px-4 dark:border-[#2B3340] dark:bg-[#171E29] ${
+            drawer.mobileOpen && !editor.isCropping ? 'hidden xl:flex' : 'flex'
+          }`}
+        >
           <div className="flex items-center gap-1.5">
             <button
               type="button"

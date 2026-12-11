@@ -4,17 +4,23 @@ import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import {
   ArrowLeftRight,
   Download,
+  Expand,
   GripVertical,
   ImagePlus,
   LayoutGrid,
+  Maximize,
   Palette,
   Plus,
+  RotateCw,
   Save,
   Shapes,
   SlidersHorizontal,
+  Square,
+  SunDim,
   Trash2,
   Type,
   Upload,
+  ZoomIn,
 } from 'lucide-react';
 import { fitAspectSize, useElementSize } from '../../hooks/useElementSize';
 import { COLLAGE_GRADIENTS, COLLAGE_LAYOUTS, getCollageLayoutById } from '../../lib/collage/layouts';
@@ -39,6 +45,11 @@ import { ExportFormat } from '../../types/image';
 import { PixoraProject } from '../../types/project';
 import { EditorWorkspaceShell, useEditorDrawerState } from '../shared/EditorWorkspaceShell';
 import { ExportModal } from '../shared/ExportModal';
+import {
+  MobileDockShell,
+  MobileOptionButton,
+  MobileProgressSlider,
+} from '../shared/MobileStudioControls';
 
 interface CollagePhotoPoolItem {
   id: string;
@@ -132,6 +143,9 @@ export function CollageMakerView({
     return [...extras, ...base];
   });
   const [activeTab, setActiveTab] = useState<'layouts' | 'style' | 'text' | 'stickers'>('layouts');
+  const [mobileCollageTool, setMobileCollageTool] = useState<
+    'spacing' | 'outerMargin' | 'borderRadius' | 'shadowIntensity' | 'zoom' | 'solid' | 'gradient' | 'size' | 'stickerSize' | 'stickerRot' | null
+  >(null);
   const [layoutFilter, setLayoutFilter] = useState<'all' | CollageLayoutCategory>('all');
   const [selectedSlotId, setSelectedSlotId] = useState<string>('s1');
   const [selectedTextId, setSelectedTextId] = useState<string | null>(null);
@@ -421,14 +435,14 @@ export function CollageMakerView({
 
   const toolbarContent = (
     <div className="flex flex-wrap items-center justify-between gap-2">
-      <div className="flex min-w-0 items-center gap-2.5">
-        <input
+      <div className="flex min-w-0 items-center gap-2.5 hidden">
+        {/* <input
           type="text"
           value={projectName}
           onChange={(e) => setProjectName(e.target.value)}
           aria-label="Collage title"
           className="w-36 truncate rounded-lg border border-transparent bg-transparent px-2 py-1 font-display text-sm font-semibold text-[#202124] hover:border-[#DADCE0] focus:border-[#4285F4] focus:outline-none sm:w-48 dark:text-[#F1F3F4] dark:hover:border-[#2B3340]"
-        />
+        /> */}
         <span className="hidden font-mono-num text-xs text-[#5F6368] sm:inline dark:text-[#9AA0A6]">
           {dimensions.width} × {dimensions.height}px · {activeLayout.photoCount} frames
         </span>
@@ -1040,6 +1054,420 @@ export function CollageMakerView({
     </>
   );
 
+  const mobileInspectorPanel = (
+    <MobileDockShell
+      tabs={[
+        { id: 'layouts' as const, label: 'Layouts' },
+        { id: 'style' as const, label: 'Frame & Bg' },
+        { id: 'text' as const, label: 'Text' },
+        { id: 'stickers' as const, label: 'Decor' },
+      ].map((tab) => {
+        const active = activeTab === tab.id;
+        return (
+          <button
+            key={tab.id}
+            type="button"
+            onClick={() => {
+              setActiveTab(tab.id);
+              setMobileCollageTool(null);
+            }}
+            className={`shrink-0 whitespace-nowrap rounded-full px-3 py-1 text-xs font-semibold transition-colors ${
+              active
+                ? 'bg-[#E8F0FE] text-[#1A73E8] dark:bg-[#4285F4]/22 dark:text-[#8AB4F8]'
+                : 'text-[#5F6368] hover:bg-[#F1F3F4] dark:text-[#9AA0A6] dark:hover:bg-[#1F2735]'
+            }`}
+          >
+            {tab.label}
+          </button>
+        );
+      })}
+      optionsStrip={
+        activeTab === 'layouts' ? (
+          filteredLayouts.map((tpl) => {
+            const active = collage.templateId === tpl.id;
+            return (
+              <button
+                key={tpl.id}
+                type="button"
+                onClick={() => selectTemplate(tpl.id)}
+                className={`flex w-16 shrink-0 flex-col items-center gap-1 rounded-xl border p-1.5 text-center transition-colors ${
+                  active
+                    ? 'border-[#4285F4] bg-[#E8F0FE]/70 dark:border-[#8AB4F8] dark:bg-[#4285F4]/20'
+                    : 'border-[#DADCE0] hover:bg-[#F8FAFD] dark:border-[#2B3340] dark:hover:bg-[#1F2735]'
+                }`}
+              >
+                <div className="relative aspect-square w-10 overflow-hidden rounded bg-[#F1F3F4] dark:bg-[#0F141C]">
+                  {tpl.slots.map((s) => (
+                    <div
+                      key={s.id}
+                      style={{
+                        left: `${s.x * 100 + 2}%`,
+                        top: `${s.y * 100 + 2}%`,
+                        width: `${s.w * 100 - 4}%`,
+                        height: `${s.h * 100 - 4}%`,
+                      }}
+                      className="absolute rounded-[1px] border border-[#4285F4]/50 bg-[#4285F4]/35"
+                    />
+                  ))}
+                </div>
+                <span className="w-full truncate text-[10px] font-medium text-[#202124] dark:text-[#F1F3F4]">
+                  {tpl.name}
+                </span>
+              </button>
+            );
+          })
+        ) : activeTab === 'style' ? (
+          <>
+            <MobileOptionButton
+              label="Spacing"
+              icon={<Expand className="h-4.5 w-4.5" />}
+              active={mobileCollageTool === 'spacing'}
+              modified={collage.spacing !== 16}
+              onClick={() =>
+                setMobileCollageTool((p) => (p === 'spacing' ? null : 'spacing'))
+              }
+            />
+            <MobileOptionButton
+              label="Margin"
+              icon={<Maximize className="h-4.5 w-4.5" />}
+              active={mobileCollageTool === 'outerMargin'}
+              modified={collage.outerMargin !== 24}
+              onClick={() =>
+                setMobileCollageTool((p) => (p === 'outerMargin' ? null : 'outerMargin'))
+              }
+            />
+            <MobileOptionButton
+              label="Radius"
+              icon={<Square className="h-4.5 w-4.5" />}
+              active={mobileCollageTool === 'borderRadius'}
+              modified={collage.borderRadius !== 12}
+              onClick={() =>
+                setMobileCollageTool((p) => (p === 'borderRadius' ? null : 'borderRadius'))
+              }
+            />
+            <MobileOptionButton
+              label="Shadow"
+              icon={<SunDim className="h-4.5 w-4.5" />}
+              active={mobileCollageTool === 'shadowIntensity'}
+              modified={collage.shadowIntensity !== 20}
+              onClick={() =>
+                setMobileCollageTool((p) =>
+                  p === 'shadowIntensity' ? null : 'shadowIntensity'
+                )
+              }
+            />
+            {selectedSlot && (
+              <MobileOptionButton
+                label="Zoom"
+                icon={<ZoomIn className="h-4.5 w-4.5" />}
+                active={mobileCollageTool === 'zoom'}
+                modified={selectedSlot.zoom !== 1}
+                onClick={() =>
+                  setMobileCollageTool((p) => (p === 'zoom' ? null : 'zoom'))
+                }
+              />
+            )}
+            <MobileOptionButton
+              label="Color"
+              icon={<Palette className="h-4.5 w-4.5" />}
+              active={mobileCollageTool === 'solid'}
+              modified={collage.backgroundType === 'solid'}
+              onClick={() =>
+                setMobileCollageTool((p) => (p === 'solid' ? null : 'solid'))
+              }
+            />
+            <MobileOptionButton
+              label="Gradient"
+              icon={<SlidersHorizontal className="h-4.5 w-4.5" />}
+              active={mobileCollageTool === 'gradient'}
+              modified={collage.backgroundType === 'gradient'}
+              onClick={() =>
+                setMobileCollageTool((p) => (p === 'gradient' ? null : 'gradient'))
+              }
+            />
+            <MobileOptionButton
+              label="Swap"
+              icon={<ArrowLeftRight className="h-4.5 w-4.5" />}
+              onClick={() => {
+                const nextIndex =
+                  (activeLayout.slots.findIndex((s) => s.id === selectedSlotId) + 1) %
+                  activeLayout.slots.length;
+                swapSlots(selectedSlotId, activeLayout.slots[nextIndex].id);
+              }}
+            />
+          </>
+        ) : activeTab === 'text' ? (
+          <>
+            <MobileOptionButton
+              label="Add Text"
+              icon={<Plus className="h-4.5 w-4.5" />}
+              onClick={addTextLayer}
+            />
+            {selectedText && (
+              <>
+                <MobileOptionButton
+                  label="Text Size"
+                  icon={<Type className="h-4.5 w-4.5" />}
+                  active={mobileCollageTool === 'size'}
+                  onClick={() =>
+                    setMobileCollageTool((p) => (p === 'size' ? null : 'size'))
+                  }
+                />
+                <MobileOptionButton
+                  label="Delete"
+                  icon={<Trash2 className="h-4.5 w-4.5 text-[#EA4335]" />}
+                  onClick={() => {
+                    setCollage((prev) => ({
+                      ...prev,
+                      texts: prev.texts.filter((t) => t.id !== selectedText.id),
+                    }));
+                    setSelectedTextId(null);
+                  }}
+                />
+              </>
+            )}
+          </>
+        ) : (
+          <>
+            {STICKER_KINDS.map((item) => (
+              <MobileOptionButton
+                key={item.kind}
+                label={item.label}
+                icon={
+                  <div className="h-5 w-5">
+                    <StickerPreviewSvg kind={item.kind} color="currentColor" />
+                  </div>
+                }
+                onClick={() => addStickerLayer(item.kind)}
+              />
+            ))}
+            {selectedSticker && (
+              <>
+                <MobileOptionButton
+                  label="Size"
+                  icon={<Maximize className="h-4.5 w-4.5" />}
+                  active={mobileCollageTool === 'stickerSize'}
+                  onClick={() =>
+                    setMobileCollageTool((p) => (p === 'stickerSize' ? null : 'stickerSize'))
+                  }
+                />
+                <MobileOptionButton
+                  label="Rotate"
+                  icon={<RotateCw className="h-4.5 w-4.5" />}
+                  active={mobileCollageTool === 'stickerRot'}
+                  onClick={() =>
+                    setMobileCollageTool((p) => (p === 'stickerRot' ? null : 'stickerRot'))
+                  }
+                />
+              </>
+            )}
+          </>
+        )
+      }
+      activeControl={
+        activeTab === 'style' && mobileCollageTool === 'spacing' ? (
+          <MobileProgressSlider
+            label="Frame Spacing"
+            value={collage.spacing}
+            min={0}
+            max={48}
+            defaultValue={16}
+            onChange={(val) => setCollage((prev) => ({ ...prev, spacing: val }))}
+            onReset={() => setCollage((prev) => ({ ...prev, spacing: 16 }))}
+            onCollapse={() => setMobileCollageTool(null)}
+          />
+        ) : activeTab === 'style' && mobileCollageTool === 'outerMargin' ? (
+          <MobileProgressSlider
+            label="Outer Margin"
+            value={collage.outerMargin}
+            min={0}
+            max={80}
+            defaultValue={24}
+            onChange={(val) => setCollage((prev) => ({ ...prev, outerMargin: val }))}
+            onReset={() => setCollage((prev) => ({ ...prev, outerMargin: 24 }))}
+            onCollapse={() => setMobileCollageTool(null)}
+          />
+        ) : activeTab === 'style' && mobileCollageTool === 'borderRadius' ? (
+          <MobileProgressSlider
+            label="Corner Radius"
+            value={collage.borderRadius}
+            min={0}
+            max={48}
+            defaultValue={12}
+            onChange={(val) => setCollage((prev) => ({ ...prev, borderRadius: val }))}
+            onReset={() => setCollage((prev) => ({ ...prev, borderRadius: 12 }))}
+            onCollapse={() => setMobileCollageTool(null)}
+          />
+        ) : activeTab === 'style' && mobileCollageTool === 'shadowIntensity' ? (
+          <MobileProgressSlider
+            label="Drop Shadow"
+            value={collage.shadowIntensity}
+            min={0}
+            max={100}
+            defaultValue={20}
+            onChange={(val) => setCollage((prev) => ({ ...prev, shadowIntensity: val }))}
+            onReset={() => setCollage((prev) => ({ ...prev, shadowIntensity: 20 }))}
+            onCollapse={() => setMobileCollageTool(null)}
+          />
+        ) : activeTab === 'style' && mobileCollageTool === 'zoom' && selectedSlot ? (
+          <MobileProgressSlider
+            label="Photo Zoom"
+            value={selectedSlot.zoom}
+            min={1}
+            max={2.6}
+            step={0.05}
+            defaultValue={1}
+            formatValue={(v) => `${v.toFixed(2)}×`}
+            onChange={(val) =>
+              setCollage((prev) => ({
+                ...prev,
+                slots: prev.slots.map((s) =>
+                  s.slotId === selectedSlotId ? { ...s, zoom: val } : s
+                ),
+              }))
+            }
+            onCollapse={() => setMobileCollageTool(null)}
+          />
+        ) : activeTab === 'style' && mobileCollageTool === 'solid' ? (
+          <div className="studio-scroll flex items-center gap-2 overflow-x-auto py-0.5">
+            {SOLID_BG_SWATCHES.map((hex) => (
+              <button
+                key={hex}
+                type="button"
+                onClick={() =>
+                  setCollage((prev) => ({
+                    ...prev,
+                    backgroundType: 'solid',
+                    backgroundColor: hex,
+                  }))
+                }
+                style={{ backgroundColor: hex }}
+                aria-label={`Background color ${hex}`}
+                className={`h-7 w-7 shrink-0 rounded-full border ${
+                  collage.backgroundType === 'solid' && collage.backgroundColor === hex
+                    ? 'ring-2 ring-[#4285F4] ring-offset-2'
+                    : 'border-[#DADCE0]'
+                }`}
+              />
+            ))}
+          </div>
+        ) : activeTab === 'style' && mobileCollageTool === 'gradient' ? (
+          <div className="studio-scroll flex items-center gap-2 overflow-x-auto py-0.5">
+            {COLLAGE_GRADIENTS.map((g) => (
+              <button
+                key={g.id}
+                type="button"
+                title={g.label}
+                onClick={() =>
+                  setCollage((prev) => ({
+                    ...prev,
+                    backgroundType: 'gradient',
+                    backgroundGradient: g.css,
+                  }))
+                }
+                style={{ background: g.css }}
+                className={`h-7 w-14 shrink-0 rounded-lg border ${
+                  collage.backgroundType === 'gradient' &&
+                  collage.backgroundGradient === g.css
+                    ? 'ring-2 ring-[#4285F4]'
+                    : 'border-[#DADCE0]'
+                }`}
+              />
+            ))}
+          </div>
+        ) : activeTab === 'text' && selectedText ? (
+          <div className="space-y-2">
+            <input
+              type="text"
+              value={selectedText.text}
+              onChange={(e) =>
+                setCollage((prev) => ({
+                  ...prev,
+                  texts: prev.texts.map((t) =>
+                    t.id === selectedText.id ? { ...t, text: e.target.value } : t
+                  ),
+                }))
+              }
+              className="h-8 w-full rounded-xl border border-[#DADCE0] bg-white px-2.5 text-xs text-[#202124] dark:border-[#2B3340] dark:bg-[#171E29] dark:text-[#F1F3F4]"
+            />
+            {mobileCollageTool === 'size' && (
+              <MobileProgressSlider
+                label="Font Size"
+                value={selectedText.fontSize}
+                min={18}
+                max={140}
+                defaultValue={48}
+                formatValue={(v) => `${Math.round(v)}px`}
+                onChange={(val) =>
+                  setCollage((prev) => ({
+                    ...prev,
+                    texts: prev.texts.map((t) =>
+                      t.id === selectedText.id ? { ...t, fontSize: val } : t
+                    ),
+                  }))
+                }
+                onCollapse={() => setMobileCollageTool(null)}
+              />
+            )}
+          </div>
+        ) : activeTab === 'stickers' && selectedSticker && mobileCollageTool === 'stickerSize' ? (
+          <MobileProgressSlider
+            label="Sticker Size"
+            value={selectedSticker.size}
+            min={40}
+            max={280}
+            defaultValue={110}
+            formatValue={(v) => `${Math.round(v)}px`}
+            onChange={(val) =>
+              setCollage((prev) => ({
+                ...prev,
+                stickers: prev.stickers.map((s) =>
+                  s.id === selectedSticker.id ? { ...s, size: val } : s
+                ),
+              }))
+            }
+            onCollapse={() => setMobileCollageTool(null)}
+          />
+        ) : activeTab === 'stickers' && selectedSticker && mobileCollageTool === 'stickerRot' ? (
+          <MobileProgressSlider
+            label="Sticker Rotation"
+            value={selectedSticker.rotation}
+            min={-180}
+            max={180}
+            defaultValue={0}
+            formatValue={(v) => `${Math.round(v)}°`}
+            onChange={(val) =>
+              setCollage((prev) => ({
+                ...prev,
+                stickers: prev.stickers.map((s) =>
+                  s.id === selectedSticker.id ? { ...s, rotation: val } : s
+                ),
+              }))
+            }
+            onCollapse={() => setMobileCollageTool(null)}
+          />
+        ) : undefined
+      }
+      footerLeft={
+        <select
+          value={collage.canvasSizeId}
+          aria-label="Canvas aspect preset"
+          onChange={(e) =>
+            setCollage((prev) => ({ ...prev, canvasSizeId: e.target.value }))
+          }
+          className="h-7 max-w-[160px] rounded-full border border-[#DADCE0] bg-[#F8FAFD] px-2.5 text-[11px] font-medium text-[#202124] dark:border-[#2B3340] dark:bg-[#0F141C] dark:text-[#F1F3F4]"
+        >
+          {COLLAGE_CANVAS_PRESETS.map((p) => (
+            <option key={p.id} value={p.id}>
+              {p.label}
+            </option>
+          ))}
+        </select>
+      }
+      onDone={drawer.closeMobile}
+    />
+  );
+
   return (
     <>
       <input
@@ -1078,6 +1506,7 @@ export function CollageMakerView({
           )
         }
         inspector={inspectorPanel}
+        mobileInspector={mobileInspectorPanel}
         inspectorTitle="Collage Studio"
         desktopOpen={drawer.desktopOpen}
         mobileOpen={drawer.mobileOpen}
@@ -1087,7 +1516,7 @@ export function CollageMakerView({
         {/* Central Interactive Collage Stage */}
         <div
           ref={stageContainer.ref}
-          className="flex min-h-0 flex-1 items-center justify-center overflow-hidden bg-[#EFF3F8] p-3 sm:p-5 dark:bg-[#0B0F16]"
+          className="flex min-h-0 flex-1 items-center justify-center overflow-hidden bg-[#EFF3F8] p-2 sm:p-5 dark:bg-[#0B0F16]"
         >
           <div
             ref={stageRef}
@@ -1362,7 +1791,11 @@ export function CollageMakerView({
         </div>
 
         {/* Compact Bottom Photo Tray */}
-        <div className="shrink-0 border-t border-[#DADCE0] bg-white px-3 py-2.5 sm:px-4 dark:border-[#2B3340] dark:bg-[#171E29]">
+        <div
+          className={`shrink-0 border-t border-[#DADCE0] bg-white px-3 py-2.5 sm:px-4 dark:border-[#2B3340] dark:bg-[#171E29] ${
+            drawer.mobileOpen ? 'hidden xl:block' : ''
+          }`}
+        >
           <div className="mb-1.5 flex items-center justify-between gap-2">
             <div className="flex items-center gap-2">
               <span className="text-xs font-semibold text-[#5F6368] dark:text-[#9AA0A6]">

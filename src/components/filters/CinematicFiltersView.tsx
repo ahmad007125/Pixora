@@ -3,10 +3,15 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import {
   BookmarkPlus,
+  CircleDashed,
   Columns2,
   Download,
+  Film,
+  Layers,
   RotateCcw,
   SlidersHorizontal,
+  Sparkles,
+  SunDim,
   Trash2,
   Upload,
 } from 'lucide-react';
@@ -26,6 +31,11 @@ import { ComparisonSliderOverlay } from '../shared/ComparisonSlider';
 import { DropzoneUpload } from '../shared/DropzoneUpload';
 import { EditorWorkspaceShell, useEditorDrawerState } from '../shared/EditorWorkspaceShell';
 import { ExportModal } from '../shared/ExportModal';
+import {
+  MobileDockShell,
+  MobileOptionButton,
+  MobileProgressSlider,
+} from '../shared/MobileStudioControls';
 
 interface CinematicFiltersViewProps {
   editor: ReturnType<typeof useImageEditor>;
@@ -66,6 +76,9 @@ export function CinematicFiltersView({
   onOpenInEditor,
 }: CinematicFiltersViewProps) {
   const [category, setCategory] = useState<FilterCategory>('all');
+  const [mobileGradeTool, setMobileGradeTool] = useState<
+    'intensity' | 'grain' | 'fade' | 'vignette' | 'secondary' | 'save' | null
+  >(null);
   const [compareMode, setCompareMode] = useState(false);
   const [comparePos, setComparePos] = useState(50);
   const [thumbnails, setThumbnails] = useState<Record<string, string>>({});
@@ -452,6 +465,203 @@ export function CinematicFiltersView({
     </div>
   );
 
+  const toggleMobileTool = (
+    tool: 'intensity' | 'grain' | 'fade' | 'vignette' | 'secondary' | 'save'
+  ) => setMobileGradeTool((prev) => (prev === tool ? null : tool));
+
+  const mobileInspectorPanel = (
+    <MobileDockShell
+      optionsStrip={
+        <>
+          <MobileOptionButton
+            label="Intensity"
+            icon={<Sparkles className="h-4.5 w-4.5" />}
+            active={mobileGradeTool === 'intensity'}
+            modified={Boolean(activePreset && docState.filter.intensity !== 100)}
+            onClick={() => toggleMobileTool('intensity')}
+          />
+          <MobileOptionButton
+            label="Grain"
+            icon={<Film className="h-4.5 w-4.5" />}
+            active={mobileGradeTool === 'grain'}
+            modified={docState.filter.extraGrain > 0}
+            onClick={() => toggleMobileTool('grain')}
+          />
+          <MobileOptionButton
+            label="Fade"
+            icon={<SunDim className="h-4.5 w-4.5" />}
+            active={mobileGradeTool === 'fade'}
+            modified={docState.filter.extraFade > 0}
+            onClick={() => toggleMobileTool('fade')}
+          />
+          <MobileOptionButton
+            label="Vignette"
+            icon={<CircleDashed className="h-4.5 w-4.5" />}
+            active={mobileGradeTool === 'vignette'}
+            modified={docState.filter.extraVignette > 0}
+            onClick={() => toggleMobileTool('vignette')}
+          />
+          <MobileOptionButton
+            label="Blend"
+            icon={<Layers className="h-4.5 w-4.5" />}
+            active={mobileGradeTool === 'secondary'}
+            modified={Boolean(docState.filter.secondaryFilterId)}
+            onClick={() => toggleMobileTool('secondary')}
+          />
+          <MobileOptionButton
+            label="Save"
+            icon={<BookmarkPlus className="h-4.5 w-4.5" />}
+            active={mobileGradeTool === 'save'}
+            onClick={() => toggleMobileTool('save')}
+          />
+        </>
+      }
+      activeControl={
+        mobileGradeTool === 'intensity' ? (
+          activePreset ? (
+            <MobileProgressSlider
+              label={`${activePreset.name} Intensity`}
+              value={docState.filter.intensity}
+              min={0}
+              max={100}
+              defaultValue={100}
+              formatValue={(v) => `${Math.round(v)}%`}
+              onChange={(val) =>
+                editor.updateFilter((prev) => ({ ...prev, intensity: val }), false)
+              }
+              onCommit={() => editor.commitAdjustmentSnapshot()}
+              onReset={() =>
+                editor.updateFilter((prev) => ({ ...prev, intensity: 100 }))
+              }
+              onCollapse={() => setMobileGradeTool(null)}
+            />
+          ) : (
+            <p className="text-center text-xs text-[#5F6368] dark:text-[#9AA0A6]">
+              Tap Done and pick a filter preset below to adjust its intensity.
+            </p>
+          )
+        ) : mobileGradeTool === 'grain' ? (
+          <MobileProgressSlider
+            label="Film Grain"
+            value={docState.filter.extraGrain}
+            min={0}
+            max={100}
+            defaultValue={0}
+            formatValue={(v) => `${Math.round(v)}%`}
+            onChange={(val) =>
+              editor.updateFilter((prev) => ({ ...prev, extraGrain: val }), false)
+            }
+            onCommit={() => editor.commitAdjustmentSnapshot()}
+            onReset={() => editor.updateFilter((prev) => ({ ...prev, extraGrain: 0 }))}
+            onCollapse={() => setMobileGradeTool(null)}
+          />
+        ) : mobileGradeTool === 'fade' ? (
+          <MobileProgressSlider
+            label="Faded Blacks"
+            value={docState.filter.extraFade}
+            min={0}
+            max={100}
+            defaultValue={0}
+            formatValue={(v) => `${Math.round(v)}%`}
+            onChange={(val) =>
+              editor.updateFilter((prev) => ({ ...prev, extraFade: val }), false)
+            }
+            onCommit={() => editor.commitAdjustmentSnapshot()}
+            onReset={() => editor.updateFilter((prev) => ({ ...prev, extraFade: 0 }))}
+            onCollapse={() => setMobileGradeTool(null)}
+          />
+        ) : mobileGradeTool === 'vignette' ? (
+          <MobileProgressSlider
+            label="Edge Vignette"
+            value={docState.filter.extraVignette}
+            min={0}
+            max={100}
+            defaultValue={0}
+            formatValue={(v) => `${Math.round(v)}%`}
+            onChange={(val) =>
+              editor.updateFilter((prev) => ({ ...prev, extraVignette: val }), false)
+            }
+            onCommit={() => editor.commitAdjustmentSnapshot()}
+            onReset={() => editor.updateFilter((prev) => ({ ...prev, extraVignette: 0 }))}
+            onCollapse={() => setMobileGradeTool(null)}
+          />
+        ) : mobileGradeTool === 'secondary' ? (
+          <div className="space-y-2">
+            <select
+              value={docState.filter.secondaryFilterId ?? ''}
+              onChange={(e) =>
+                editor.updateFilter((prev) => ({
+                  ...prev,
+                  secondaryFilterId: e.target.value || null,
+                }))
+              }
+              className="w-full rounded-xl border border-[#DADCE0] bg-white px-2.5 py-1.5 text-xs text-[#202124] dark:border-[#2B3340] dark:bg-[#171E29] dark:text-[#F1F3F4]"
+            >
+              <option value="">Secondary grade: None</option>
+              {FILTER_PRESETS.map((p) => (
+                <option key={p.id} value={p.id}>
+                  {p.name} ({p.category})
+                </option>
+              ))}
+            </select>
+            {docState.filter.secondaryFilterId && (
+              <MobileProgressSlider
+                label="Blend Weight"
+                value={docState.filter.secondaryIntensity}
+                min={0}
+                max={100}
+                defaultValue={50}
+                formatValue={(v) => `${Math.round(v)}%`}
+                onChange={(val) =>
+                  editor.updateFilter(
+                    (prev) => ({ ...prev, secondaryIntensity: val }),
+                    false
+                  )
+                }
+                onCommit={() => editor.commitAdjustmentSnapshot()}
+                onCollapse={() => setMobileGradeTool(null)}
+              />
+            )}
+          </div>
+        ) : mobileGradeTool === 'save' ? (
+          <div className="flex items-center gap-2">
+            <input
+              type="text"
+              placeholder="e.g. Dusk Kodak 35"
+              value={customName}
+              onChange={(e) => setCustomName(e.target.value)}
+              className="h-8 min-w-0 flex-1 rounded-xl border border-[#DADCE0] bg-white px-2.5 text-xs text-[#202124] dark:border-[#2B3340] dark:bg-[#171E29] dark:text-[#F1F3F4]"
+            />
+            <button
+              type="button"
+              disabled={!customName.trim()}
+              onClick={() => void handleSaveCustomPreset()}
+              className="inline-flex h-8 shrink-0 items-center gap-1 rounded-xl bg-[#4285F4] px-3 text-xs font-medium text-white hover:bg-[#1A73E8] disabled:opacity-45"
+            >
+              <BookmarkPlus className="h-3.5 w-3.5" />
+              <span>Save</span>
+            </button>
+          </div>
+        ) : undefined
+      }
+      footerLeft={
+        saveNotice ? (
+          <span className="px-1 text-xs font-medium text-[#34A853]">{saveNotice}</span>
+        ) : (
+          <button
+            type="button"
+            onClick={() => editor.updateFilter(() => ({ ...DEFAULT_ACTIVE_FILTER }))}
+            className="inline-flex h-7 items-center gap-1 rounded-full px-2.5 text-xs font-medium text-[#5F6368] hover:bg-[#F1F3F4] dark:text-[#9AA0A6]"
+          >
+            <RotateCcw className="h-3 w-3" />
+            <span>Reset grade</span>
+          </button>
+        )
+      }
+      onDone={drawer.closeMobile}
+    />
+  );
+
   return (
     <>
       <input
@@ -470,6 +680,7 @@ export function CinematicFiltersView({
       <EditorWorkspaceShell
         toolbar={toolbarContent}
         inspector={inspectorPanel}
+        mobileInspector={mobileInspectorPanel}
         inspectorTitle="Filter Grading"
         desktopOpen={drawer.desktopOpen}
         mobileOpen={drawer.mobileOpen}
@@ -479,7 +690,7 @@ export function CinematicFiltersView({
         {/* Live Canvas Viewport */}
         <div
           ref={stageContainer.ref}
-          className="flex min-h-0 flex-1 items-center justify-center overflow-hidden bg-[#EFF3F8] p-3 sm:p-5 dark:bg-[#0B0F16]"
+          className="flex min-h-0 flex-1 items-center justify-center overflow-hidden bg-[#EFF3F8] p-2 sm:p-5 dark:bg-[#0B0F16]"
         >
           <div
             style={
@@ -509,7 +720,11 @@ export function CinematicFiltersView({
         </div>
 
         {/* Filter Category Tabs & Live Thumbnail Strip */}
-        <div className="shrink-0 border-t border-[#DADCE0] bg-white px-3 py-3 sm:px-4 dark:border-[#2B3340] dark:bg-[#171E29]">
+        <div
+          className={`shrink-0 border-t border-[#DADCE0] bg-white px-3 py-3 sm:px-4 dark:border-[#2B3340] dark:bg-[#171E29] ${
+            drawer.mobileOpen ? 'hidden xl:block' : ''
+          }`}
+        >
           <div className="mb-2.5 flex flex-wrap items-center justify-between gap-2">
             <div className="studio-scroll flex max-w-full items-center gap-1 overflow-x-auto rounded-xl bg-[#F1F3F4] p-1 dark:bg-[#0F141C]">
               {FILTER_CATEGORIES.map((cat) => {
