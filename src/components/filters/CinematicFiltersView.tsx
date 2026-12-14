@@ -210,7 +210,7 @@ export function CinematicFiltersView({
 
   const toolbarContent = (
     <div className="flex flex-wrap items-center justify-between gap-2">
-      <div className="min-w-0">
+      <div className="min-w-0 hidden">
         <h1 className="font-display text-sm font-semibold text-[#202124] sm:text-base dark:text-[#F1F3F4]">
           Cinematic Filters
         </h1>
@@ -219,37 +219,48 @@ export function CinematicFiltersView({
         </p>
       </div>
 
-      <div className="flex flex-wrap items-center gap-1.5">
-        <button
-          type="button"
-          onClick={() => replaceInputRef.current?.click()}
-          className="inline-flex h-9 items-center gap-1.5 rounded-lg border border-[#DADCE0] px-2.5 text-xs font-medium text-[#202124] hover:bg-[#F8FAFD] whitespace-nowrap shrink-0 sm:px-3 dark:border-[#2B3340] dark:text-[#F1F3F4] dark:hover:bg-[#1F2735]"
-        >
-          <Upload className="h-3.5 w-3.5" />
-          <span className="hidden sm:inline">Change photo</span>
-        </button>
+      <div className="flex flex-wrap items-center justify-between gap-1.5 w-full">
+        <div className="flex items-center gap-1.5">
+          <button
+            type="button"
+            onClick={() => replaceInputRef.current?.click()}
+            className="inline-flex h-9 items-center gap-1.5 rounded-lg border border-[#DADCE0] px-2.5 text-xs font-medium text-[#202124] hover:bg-[#F8FAFD] whitespace-nowrap shrink-0 sm:px-3 dark:border-[#2B3340] dark:text-[#F1F3F4] dark:hover:bg-[#1F2735]"
+          >
+            <Upload className="h-3.5 w-3.5" />
+            <span className="hidden sm:inline">Change photo</span>
+          </button>
 
-        <button
-          type="button"
-          onClick={() => setCompareMode((v) => !v)}
-          className={`inline-flex h-9 items-center gap-1.5 rounded-lg px-2.5 text-xs font-medium whitespace-nowrap shrink-0 sm:px-3 ${
-            compareMode
-              ? 'bg-[#E8F0FE] text-[#1A73E8] dark:bg-[#4285F4]/20 dark:text-[#8AB4F8]'
-              : 'border border-[#DADCE0] text-[#5F6368] hover:bg-[#F8FAFD] dark:border-[#2B3340] dark:text-[#9AA0A6] dark:hover:bg-[#1F2735]'
-          }`}
-        >
-          <Columns2 className="h-3.5 w-3.5" />
-          <span className="hidden md:inline">Compare</span>
-        </button>
+          <button
+            type="button"
+            onClick={() => setCompareMode((v) => !v)}
+            className={`inline-flex h-9 items-center gap-1.5 rounded-lg px-2.5 text-xs font-medium whitespace-nowrap shrink-0 sm:px-3 ${
+              compareMode
+                ? 'bg-[#E8F0FE] text-[#1A73E8] dark:bg-[#4285F4]/20 dark:text-[#8AB4F8]'
+                : 'border border-[#DADCE0] text-[#5F6368] hover:bg-[#F8FAFD] dark:border-[#2B3340] dark:text-[#9AA0A6] dark:hover:bg-[#1F2735]'
+            }`}
+          >
+            <Columns2 className="h-3.5 w-3.5" />
+            <span className="hidden md:inline">Compare</span>
+          </button>
 
-        <button
-          type="button"
-          onClick={onOpenInEditor}
-          className="inline-flex h-9 items-center gap-1.5 rounded-lg border border-[#DADCE0] px-2.5 text-xs font-medium text-[#202124] hover:bg-[#F8FAFD] whitespace-nowrap shrink-0 sm:px-3 dark:border-[#2B3340] dark:text-[#F1F3F4] dark:hover:bg-[#1F2735]"
-        >
-          <SlidersHorizontal className="h-3.5 w-3.5" />
-          <span className="hidden md:inline">Fine-tune in Editor</span>
-        </button>
+          <button
+            type="button"
+            onClick={onOpenInEditor}
+            className="inline-flex h-9 items-center gap-1.5 rounded-lg border border-[#DADCE0] px-2.5 text-xs font-medium text-[#202124] hover:bg-[#F8FAFD] whitespace-nowrap shrink-0 sm:px-3 dark:border-[#2B3340] dark:text-[#F1F3F4] dark:hover:bg-[#1F2735]"
+          >
+            <SlidersHorizontal className="h-3.5 w-3.5" />
+            <span className="hidden md:inline">Fine-tune in Editor</span>
+          </button>
+
+          <button
+            type="button"
+            onClick={() => setExportOpen(true)}
+            className="inline-flex h-9 items-center gap-1.5 rounded-xl bg-[#4285F4] px-3 text-xs font-medium text-white shadow-xs hover:bg-[#1A73E8] whitespace-nowrap shrink-0 sm:px-4"
+          >
+            <Download className="h-3.5 w-3.5" />
+            <span>Export</span>
+          </button>
+        </div>
 
         <button
           type="button"
@@ -265,14 +276,6 @@ export function CinematicFiltersView({
           <span>Grade</span>
         </button>
 
-        <button
-          type="button"
-          onClick={() => setExportOpen(true)}
-          className="inline-flex h-9 items-center gap-1.5 rounded-xl bg-[#4285F4] px-3 text-xs font-medium text-white shadow-xs hover:bg-[#1A73E8] whitespace-nowrap shrink-0 sm:px-4"
-        >
-          <Download className="h-3.5 w-3.5" />
-          <span>Export</span>
-        </button>
       </div>
     </div>
   );

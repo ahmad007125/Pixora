@@ -451,25 +451,34 @@ export function CollageMakerView({
         )}
       </div>
 
-      <div className="flex flex-wrap items-center gap-1.5">
-        <button
-          type="button"
-          onClick={() => poolFileInputRef.current?.click()}
-          className="inline-flex h-9 items-center gap-1.5 rounded-lg border border-[#DADCE0] px-2.5 text-xs font-medium text-[#202124] hover:bg-[#F8FAFD] whitespace-nowrap shrink-0 sm:px-3 dark:border-[#2B3340] dark:text-[#F1F3F4] dark:hover:bg-[#1F2735]"
-        >
-          <Upload className="h-3.5 w-3.5" />
-          <span className="hidden sm:inline">Add photos</span>
-        </button>
-
-        <button
-          type="button"
-          onClick={() => void handleSaveProject()}
-          className="inline-flex h-9 items-center gap-1.5 rounded-lg border border-[#DADCE0] px-2.5 text-xs font-medium text-[#202124] hover:bg-[#F8FAFD] whitespace-nowrap shrink-0 sm:px-3 dark:border-[#2B3340] dark:text-[#F1F3F4] dark:hover:bg-[#1F2735]"
-        >
-          <Save className="h-3.5 w-3.5" />
-          <span className="hidden sm:inline">Save</span>
-        </button>
-
+      <div className="flex flex-wrap items-center justify-between gap-1.5 w-full">
+        <div className="flex items-center gap-1.5">
+          <button
+            type="button"
+            onClick={() => poolFileInputRef.current?.click()}
+            className="inline-flex h-9 items-center gap-1.5 rounded-lg border border-[#DADCE0] px-2.5 text-xs font-medium text-[#202124] hover:bg-[#F8FAFD] whitespace-nowrap shrink-0 sm:px-3 dark:border-[#2B3340] dark:text-[#F1F3F4] dark:hover:bg-[#1F2735]"
+          >
+            <Upload className="h-3.5 w-3.5" />
+            <span className="hidden sm:inline">Add photos</span>
+          </button>
+          <button
+            type="button"
+            onClick={() => void handleSaveProject()}
+            className="inline-flex h-9 items-center gap-1.5 rounded-lg border border-[#DADCE0] px-2.5 text-xs font-medium text-[#202124] hover:bg-[#F8FAFD] whitespace-nowrap shrink-0 sm:px-3 dark:border-[#2B3340] dark:text-[#F1F3F4] dark:hover:bg-[#1F2735]"
+          >
+            <Save className="h-3.5 w-3.5" />
+            <span className="hidden sm:inline">Save</span>
+          </button>
+          <button
+            type="button"
+            onClick={() => setExportOpen(true)}
+            className="inline-flex h-9 items-center gap-1.5 rounded-xl bg-[#4285F4] px-3 text-xs font-medium text-white shadow-xs hover:bg-[#1A73E8] whitespace-nowrap shrink-0 sm:px-4"
+          >
+            <Download className="h-3.5 w-3.5" />
+            <span className="hidden sm:inline">Export Collage</span>
+            <span className="sm:hidden">Export</span>
+          </button>
+        </div>
         <button
           type="button"
           onClick={drawer.toggle}
@@ -482,16 +491,6 @@ export function CollageMakerView({
         >
           <SlidersHorizontal className="h-3.5 w-3.5" />
           <span>Edit</span>
-        </button>
-
-        <button
-          type="button"
-          onClick={() => setExportOpen(true)}
-          className="inline-flex h-9 items-center gap-1.5 rounded-xl bg-[#4285F4] px-3 text-xs font-medium text-white shadow-xs hover:bg-[#1A73E8] whitespace-nowrap shrink-0 sm:px-4"
-        >
-          <Download className="h-3.5 w-3.5" />
-          <span className="hidden sm:inline">Export Collage</span>
-          <span className="sm:hidden">Export</span>
         </button>
       </div>
     </div>

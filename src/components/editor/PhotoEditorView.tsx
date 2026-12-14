@@ -396,7 +396,7 @@ export function PhotoEditorView({
   );
 
   const toolbarContent = (
-    <div className="flex flex-wrap items-center justify-between gap-2">
+    <div className="flex items-center justify-between gap-2 studio-scroll overflow-x-auto">
       <div className="flex min-w-0 items-center gap-2.5 hidden">
         <input
           type="text"
@@ -413,7 +413,7 @@ export function PhotoEditorView({
         )}
       </div>
 
-      <div className="flex flex-wrap items-center gap-1 sm:gap-1.5">
+      <div className="flex items-center gap-1 sm:gap-1.5">
         <button
           type="button"
           title="Undo (Ctrl+Z)"
