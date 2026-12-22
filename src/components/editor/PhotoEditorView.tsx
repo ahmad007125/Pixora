@@ -413,112 +413,113 @@ export function PhotoEditorView({
         )}
       </div>
 
-      <div className="flex items-center gap-1 sm:gap-1.5">
-        <button
-          type="button"
-          title="Undo (Ctrl+Z)"
-          disabled={!editor.canUndo}
-          onClick={editor.undo}
-          className="flex h-9 w-9 items-center justify-center rounded-lg text-[#5F6368] hover:bg-[#F1F3F4] disabled:opacity-35 dark:text-[#9AA0A6] dark:hover:bg-[#232B38]"
-        >
-          <Undo2 className="h-4 w-4" />
-        </button>
-        <button
-          type="button"
-          title="Redo (Ctrl+Shift+Z)"
-          disabled={!editor.canRedo}
-          onClick={editor.redo}
-          className="flex h-9 w-9 items-center justify-center rounded-lg text-[#5F6368] hover:bg-[#F1F3F4] disabled:opacity-35 dark:text-[#9AA0A6] dark:hover:bg-[#232B38]"
-        >
-          <Redo2 className="h-4 w-4" />
-        </button>
+      <div className="flex items-center justify-between gap-1.5 w-full">
+        <div className="flex items-center gap-1 sm:gap-1.5">
+          <button
+            type="button"
+            title="Undo (Ctrl+Z)"
+            disabled={!editor.canUndo}
+            onClick={editor.undo}
+            className="flex h-9 w-9 items-center justify-center rounded-lg text-[#5F6368] hover:bg-[#F1F3F4] disabled:opacity-35 dark:text-[#9AA0A6] dark:hover:bg-[#232B38]"
+          >
+            <Undo2 className="h-4 w-4" />
+          </button>
+          <button
+            type="button"
+            title="Redo (Ctrl+Shift+Z)"
+            disabled={!editor.canRedo}
+            onClick={editor.redo}
+            className="flex h-9 w-9 items-center justify-center rounded-lg text-[#5F6368] hover:bg-[#F1F3F4] disabled:opacity-35 dark:text-[#9AA0A6] dark:hover:bg-[#232B38]"
+          >
+            <Redo2 className="h-4 w-4" />
+          </button>
 
-        <div className="mx-0.5 hidden h-5 w-px bg-[#DADCE0] sm:block dark:bg-[#2B3340]" />
+          <div className="mx-0.5 hidden h-5 w-px bg-[#DADCE0] sm:block dark:bg-[#2B3340]" />
 
-        <button
-          type="button"
-          title="Compare Before / After (\)"
-          onClick={() => setCompareMode((v) => !v)}
-          className={`inline-flex h-9 items-center gap-1.5 rounded-lg px-2.5 text-xs font-medium transition-colors whitespace-nowrap shrink-0 ${
-            compareMode
-              ? 'bg-[#E8F0FE] text-[#1A73E8] dark:bg-[#4285F4]/20 dark:text-[#8AB4F8]'
-              : 'text-[#5F6368] hover:bg-[#F1F3F4] dark:text-[#9AA0A6] dark:hover:bg-[#232B38]'
-          }`}
-        >
-          <Columns2 className="h-4 w-4" />
-          <span className="hidden md:inline">Compare</span>
-        </button>
+          <button
+            type="button"
+            title="Compare Before / After (\)"
+            onClick={() => setCompareMode((v) => !v)}
+            className={`inline-flex h-9 items-center gap-1.5 rounded-lg px-2.5 text-xs font-medium transition-colors whitespace-nowrap shrink-0 ${
+              compareMode
+                ? 'bg-[#E8F0FE] text-[#1A73E8] dark:bg-[#4285F4]/20 dark:text-[#8AB4F8]'
+                : 'text-[#5F6368] hover:bg-[#F1F3F4] dark:text-[#9AA0A6] dark:hover:bg-[#232B38]'
+            }`}
+          >
+            <Columns2 className="h-4 w-4" />
+            <span className="hidden md:inline">Compare</span>
+          </button>
 
-        <button
-          type="button"
-          title="Open current photo in Cinematic Filters"
-          onClick={onOpenInFilters}
-          className="inline-flex h-9 items-center gap-1.5 rounded-lg px-2.5 text-xs font-medium text-[#5F6368] hover:bg-[#F1F3F4] whitespace-nowrap shrink-0 dark:text-[#9AA0A6] dark:hover:bg-[#232B38]"
-        >
-          <Aperture className="h-4 w-4" />
-          <span className="hidden md:inline">Filters</span>
-        </button>
+          <button
+            type="button"
+            title="Open current photo in Cinematic Filters"
+            onClick={onOpenInFilters}
+            className="inline-flex h-9 items-center gap-1.5 rounded-lg px-2.5 text-xs font-medium text-[#5F6368] hover:bg-[#F1F3F4] whitespace-nowrap shrink-0 dark:text-[#9AA0A6] dark:hover:bg-[#232B38]"
+          >
+            <Aperture className="h-4 w-4" />
+            <span className="hidden md:inline">Filters</span>
+          </button>
 
-        <button
-          type="button"
-          title="Replace photo"
-          onClick={() => replaceInputRef.current?.click()}
-          className="flex h-9 w-9 items-center justify-center rounded-lg text-[#5F6368] hover:bg-[#F1F3F4] dark:text-[#9AA0A6] dark:hover:bg-[#232B38]"
-        >
-          <RefreshCw className="h-4 w-4" />
-        </button>
+          <button
+            type="button"
+            title="Replace photo"
+            onClick={() => replaceInputRef.current?.click()}
+            className="flex h-9 w-9 items-center justify-center rounded-lg text-[#5F6368] hover:bg-[#F1F3F4] dark:text-[#9AA0A6] dark:hover:bg-[#232B38]"
+          >
+            <RefreshCw className="h-4 w-4" />
+          </button>
 
-        <button
-          type="button"
-          title="Remove photo"
-          onClick={() => {
-            onRemoveQueueItem(loadedImage.id);
-            editor.clearImage();
-          }}
-          className="flex h-9 w-9 items-center justify-center rounded-lg text-[#5F6368] hover:bg-[#EA4335]/10 hover:text-[#EA4335] dark:text-[#9AA0A6]"
-        >
-          <Trash2 className="h-4 w-4" />
-        </button>
+          <button
+            type="button"
+            title="Remove photo"
+            onClick={() => {
+              onRemoveQueueItem(loadedImage.id);
+              editor.clearImage();
+            }}
+            className="flex h-9 w-9 items-center justify-center rounded-lg text-[#5F6368] hover:bg-[#EA4335]/10 hover:text-[#EA4335] dark:text-[#9AA0A6]"
+          >
+            <Trash2 className="h-4 w-4" />
+          </button>
 
-        <button
-          type="button"
-          title={isFullscreen ? 'Exit fullscreen (F)' : 'Fullscreen mode (F)'}
-          onClick={() => setIsFullscreen((v) => !v)}
-          className="hidden h-9 w-9 items-center justify-center rounded-lg text-[#5F6368] hover:bg-[#F1F3F4] sm:flex dark:text-[#9AA0A6] dark:hover:bg-[#232B38]"
-        >
-          {isFullscreen ? <Minimize2 className="h-4 w-4" /> : <Maximize2 className="h-4 w-4" />}
-        </button>
+          <button
+            type="button"
+            title={isFullscreen ? 'Exit fullscreen (F)' : 'Fullscreen mode (F)'}
+            onClick={() => setIsFullscreen((v) => !v)}
+            className="hidden h-9 w-9 items-center justify-center rounded-lg text-[#5F6368] hover:bg-[#F1F3F4] sm:flex dark:text-[#9AA0A6] dark:hover:bg-[#232B38]"
+          >
+            {isFullscreen ? <Minimize2 className="h-4 w-4" /> : <Maximize2 className="h-4 w-4" />}
+          </button>
 
-        <button
-          type="button"
-          onClick={() => void handleManualSave()}
-          className="inline-flex h-9 items-center gap-1.5 rounded-xl border border-[#DADCE0] bg-white px-2.5 text-xs font-medium text-[#202124] hover:bg-[#F8FAFD] whitespace-nowrap shrink-0 sm:px-3 dark:border-[#2B3340] dark:bg-[#0F141C] dark:text-[#F1F3F4] dark:hover:bg-[#1F2735]"
-        >
-          <Save className="h-3.5 w-3.5" />
-          <span className="hidden sm:inline">Save</span>
-        </button>
+          <button
+            type="button"
+            onClick={() => void handleManualSave()}
+            className="inline-flex h-9 items-center gap-1.5 rounded-xl border border-[#DADCE0] bg-white px-2.5 text-xs font-medium text-[#202124] hover:bg-[#F8FAFD] whitespace-nowrap shrink-0 sm:px-3 dark:border-[#2B3340] dark:bg-[#0F141C] dark:text-[#F1F3F4] dark:hover:bg-[#1F2735]"
+          >
+            <Save className="h-3.5 w-3.5" />
+            <span className="hidden sm:inline">Save</span>
+          </button>
 
+          <button
+            type="button"
+            onClick={() => setExportOpen(true)}
+            className="inline-flex h-9 items-center gap-1.5 rounded-xl bg-[#4285F4] px-3 text-xs font-medium text-white shadow-xs hover:bg-[#1A73E8] whitespace-nowrap shrink-0 sm:px-3.5"
+          >
+            <Download className="h-3.5 w-3.5" />
+            <span>Export</span>
+          </button>
+        </div>
         <button
-          type="button"
-          onClick={drawer.toggle}
-          aria-expanded={drawer.isOpen}
-          className={`inline-flex h-9 items-center gap-1.5 rounded-xl border px-2.5 text-xs font-medium transition-colors whitespace-nowrap shrink-0 sm:px-3 ${
-            drawer.isOpen
-              ? 'border-[#4285F4]/40 bg-[#E8F0FE] text-[#1A73E8] dark:border-[#8AB4F8]/40 dark:bg-[#4285F4]/20 dark:text-[#8AB4F8]'
-              : 'border-[#DADCE0] bg-white text-[#202124] hover:bg-[#F8FAFD] dark:border-[#2B3340] dark:bg-[#0F141C] dark:text-[#F1F3F4] dark:hover:bg-[#1F2735]'
-          }`}
-        >
-          <SlidersHorizontal className="h-3.5 w-3.5" />
-          <span>Edit</span>
-        </button>
-
-        <button
-          type="button"
-          onClick={() => setExportOpen(true)}
-          className="inline-flex h-9 items-center gap-1.5 rounded-xl bg-[#4285F4] px-3 text-xs font-medium text-white shadow-xs hover:bg-[#1A73E8] whitespace-nowrap shrink-0 sm:px-3.5"
-        >
-          <Download className="h-3.5 w-3.5" />
-          <span>Export</span>
+            type="button"
+            onClick={drawer.toggle}
+            aria-expanded={drawer.isOpen}
+            className={`inline-flex h-9 items-center gap-1.5 rounded-xl border px-2.5 text-xs font-medium transition-colors whitespace-nowrap shrink-0  sm:px-3 ${
+              drawer.isOpen
+                ? 'border-[#4285F4]/40 bg-[#E8F0FE] text-[#1A73E8] dark:border-[#8AB4F8]/40 dark:bg-[#4285F4]/20 dark:text-[#8AB4F8]'
+                : 'border-[#DADCE0] bg-white text-[#202124] hover:bg-[#F8FAFD] dark:border-[#2B3340] dark:bg-[#0F141C] dark:text-[#F1F3F4] dark:hover:bg-[#1F2735]'
+            }`}
+          >
+            <SlidersHorizontal className="h-3.5 w-3.5" />
+            <span>Edit</span>
         </button>
       </div>
     </div>
