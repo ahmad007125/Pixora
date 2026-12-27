@@ -1,158 +1,238 @@
 'use client';
 
 import Link from 'next/link';
+import { useState } from 'react';
 import { ArrowUpRight } from 'lucide-react';
-import { FadeIn, StaggerContainer, StaggerItem } from './MotionPrimitives';
+import { ComparisonSliderOverlay } from '@/components/shared/ComparisonSlider';
 import { PIXORA_IMAGES, PIXORA_ROUTES } from '@/config/pixora';
+import { FadeIn, ParallaxLayer, StaggerContainer, StaggerItem } from './MotionPrimitives';
+
+const HERO_CUTOUT_CAMERA = '/src/assets/images/pixora_cutout_camera_1798374186107.jpg';
+const GRADE_ARCHWAY = '/src/assets/images/pixora_grade_showcase_1798374185305.jpg';
 
 export function CreativeShowcase() {
+  const [comparePos, setComparePos] = useState(48);
+
   return (
-    <section id="gallery" className="bg-[#FFFFFF] py-20 sm:py-28">
+    <section id="gallery" className="relative bg-white py-20 sm:py-28 dark:bg-[#0F141C]">
       <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-        <FadeIn className="flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
+        <FadeIn className="flex flex-col justify-between gap-4 border-b border-[#DADCE0]/70 pb-8 sm:flex-row sm:items-end dark:border-[#2B3340]">
           <div className="max-w-xl">
-            <span className="inline-block rounded-full border border-[#E9EAF0] bg-[#F8F9FC] px-3 py-1 text-xs font-semibold uppercase tracking-wider text-[#7457F5]">
-              Gallery
-            </span>
-            <h2 className="mt-4 text-3xl font-bold tracking-[-0.03em] text-[#171923] sm:text-4xl lg:text-[42px]">
-              See What You Can Create.
+            <p className="text-xs font-medium text-[#1A73E8] dark:text-[#8AB4F8]">
+              Workspace showcase
+            </p>
+            <h2
+              style={{ textWrap: 'balance' }}
+              className="mt-2 font-display text-3xl font-bold tracking-[-0.03em] text-[#171923] sm:text-4xl dark:text-[#F1F3F4]"
+            >
+              Every tool, shaped around full-frame clarity.
             </h2>
           </div>
-          <p className="max-w-sm text-sm leading-relaxed text-[#737783] sm:text-base">
-            From clean cutouts and balanced color grades to compact web-ready exports and curated
-            photo grids.
+          <p className="max-w-sm text-sm leading-relaxed text-[#5F6368] dark:text-[#9AA0A6]">
+            Drag the divider to preview a cinematic grade, compare a local cutout, or inspect
+            compact exports ready for publishing.
           </p>
         </FadeIn>
 
-        <StaggerContainer className="mt-12 grid grid-cols-1 gap-5 md:grid-cols-12 lg:gap-6">
+        <StaggerContainer className="mt-10 grid grid-cols-1 gap-6 md:grid-cols-12">
+          {/* Interactive Before / After Photo Editor card */}
           <StaggerItem className="md:col-span-7">
-            <Link
-              href={PIXORA_ROUTES.tools.photoEditor}
-              className="group relative block h-80 overflow-hidden rounded-3xl border border-[#E9EAF0] bg-[#F8F9FC] sm:h-[400px]"
-            >
-              <img
-                src={PIXORA_IMAGES.heroMain}
-                alt="Professionally enhanced landscape photo"
-                loading="lazy"
-                className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
-              />
-              <div className="absolute inset-0 bg-gradient-to-t from-[#171923]/65 via-transparent to-transparent" />
-              <div className="absolute inset-x-5 bottom-5 flex items-end justify-between text-white">
-                <div>
-                  <span className="inline-block rounded-full bg-white/20 px-2.5 py-0.5 text-[11px] font-medium backdrop-blur-md">
-                    Photo Editor
-                  </span>
-                  <p className="mt-1.5 text-lg font-semibold">Tone & Exposure Enhancement</p>
-                </div>
-                <span className="flex h-9 w-9 items-center justify-center rounded-full bg-white/20 backdrop-blur-md transition-transform duration-300 group-hover:scale-110">
-                  <ArrowUpRight className="h-4 w-4 stroke-[1.75]" />
-                </span>
-              </div>
-            </Link>
-          </StaggerItem>
-
-          <StaggerItem className="md:col-span-5">
-            <Link
-              href={PIXORA_ROUTES.tools.backgroundRemover}
-              className="group relative flex h-80 flex-col overflow-hidden rounded-3xl border border-[#E9EAF0] bg-[#F8F9FC] p-4 sm:h-[400px]"
-            >
-              <div className="grid flex-1 grid-cols-2 gap-2.5 overflow-hidden rounded-2xl">
-                <div className="relative overflow-hidden rounded-xl">
+            <div className="group flex h-full flex-col overflow-hidden rounded-3xl border border-[#DADCE0] bg-[#F8FAFD] p-3 sm:p-4 dark:border-[#2B3340] dark:bg-[#171E29]">
+              <div className="relative aspect-[16/10] w-full overflow-hidden rounded-2xl bg-[#EFF3F8] dark:bg-[#0B0F16]">
+                {/* Graded after layer */}
+                <img
+                  src={GRADE_ARCHWAY}
+                  alt="Graded European archway courtyard"
+                  referrerPolicy="no-referrer"
+                  loading="lazy"
+                  className="h-full w-full object-contain"
+                />
+                {/* Unedited before layer */}
+                <div
+                  style={{ clipPath: `inset(0 ${100 - comparePos}% 0 0)` }}
+                  className="pointer-events-none absolute inset-0 bg-[#EFF3F8] dark:bg-[#0B0F16]"
+                >
                   <img
-                    src={PIXORA_IMAGES.productCamera}
-                    alt="Before background removal"
+                    src={GRADE_ARCHWAY}
+                    alt="Original ungraded photograph"
+                    referrerPolicy="no-referrer"
                     loading="lazy"
-                    className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
+                    className="h-full w-full object-contain brightness-95 contrast-85 saturate-50"
                   />
-                  <span className="absolute bottom-2 left-2 rounded-md bg-[#171923]/75 px-2 py-0.5 text-[10px] font-medium text-white">
-                    Before
-                  </span>
                 </div>
-                <div className="checkerboard-bg relative overflow-hidden rounded-xl border border-[#E9EAF0]">
-                  <img
-                    src={PIXORA_IMAGES.productCamera}
-                    alt="After transparent cutout"
-                    loading="lazy"
-                    className="h-full w-full scale-90 object-contain drop-shadow-md transition-transform duration-500 group-hover:scale-95"
-                  />
-                  <span className="absolute bottom-2 left-2 rounded-md bg-[#7457F5] px-2 py-0.5 text-[10px] font-medium text-white">
-                    Transparent
-                  </span>
-                </div>
+                <ComparisonSliderOverlay
+                  position={comparePos}
+                  onChange={setComparePos}
+                  leftLabel="Original"
+                  rightLabel="Graded"
+                />
               </div>
-              <div className="mt-4 flex items-center justify-between px-1">
+
+              <div className="mt-4 flex items-center justify-between gap-4 px-1">
                 <div>
-                  <span className="text-xs font-semibold text-[#7457F5]">Background Remover</span>
-                  <p className="text-base font-semibold text-[#171923]">Studio-Ready Subject Cutouts</p>
+                  <p className="text-xs font-medium text-[#5F6368] dark:text-[#9AA0A6]">
+                    01 · Photo Editor &amp; Color Lab
+                  </p>
+                  <h3 className="mt-0.5 font-display text-lg font-semibold text-[#171923] dark:text-[#F1F3F4]">
+                    Non-destructive tone &amp; exposure grading
+                  </h3>
                 </div>
-                <ArrowUpRight className="h-4 w-4 stroke-[1.75] text-[#737783] transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-hover:text-[#7457F5]" />
+                <Link
+                  href={PIXORA_ROUTES.tools.photoEditor}
+                  className="inline-flex h-10 shrink-0 items-center gap-1.5 rounded-xl bg-[#171923] px-4 text-xs font-semibold text-white transition-colors hover:bg-[#1A73E8] whitespace-nowrap dark:bg-white dark:text-[#171923] dark:hover:bg-[#8AB4F8]"
+                >
+                  <span>Open Editor</span>
+                  <ArrowUpRight className="h-3.5 w-3.5" />
+                </Link>
               </div>
-            </Link>
+            </div>
           </StaggerItem>
 
+          {/* Local AI Background Remover card with slight parallax */}
           <StaggerItem className="md:col-span-5">
-            <Link
-              href={PIXORA_ROUTES.tools.collageMaker}
-              className="group relative flex h-80 flex-col overflow-hidden rounded-3xl border border-[#E9EAF0] bg-[#F8F9FC] p-4 sm:h-[360px]"
-            >
-              <div className="grid flex-1 grid-cols-2 grid-rows-2 gap-2 overflow-hidden rounded-2xl bg-white p-2 shadow-xs">
-                <img
-                  src={PIXORA_IMAGES.botanical}
-                  alt="Collage tile 1"
-                  loading="lazy"
-                  className="row-span-2 h-full w-full rounded-xl object-cover transition-transform duration-500 group-hover:scale-105"
-                />
-                <img
-                  src={PIXORA_IMAGES.minimalInterior}
-                  alt="Collage tile 2"
-                  loading="lazy"
-                  className="h-full w-full rounded-xl object-cover transition-transform duration-500 group-hover:scale-105"
-                />
-                <img
-                  src={PIXORA_IMAGES.portraitSubject}
-                  alt="Collage tile 3"
-                  loading="lazy"
-                  className="h-full w-full rounded-xl object-cover transition-transform duration-500 group-hover:scale-105"
-                />
-              </div>
-              <div className="mt-4 flex items-center justify-between px-1">
-                <div>
-                  <span className="text-xs font-semibold text-[#7457F5]">Collage Maker</span>
-                  <p className="text-base font-semibold text-[#171923]">Editorial Multi-Photo Grids</p>
+            <ParallaxLayer offset={16} className="h-full">
+              <Link
+                href={PIXORA_ROUTES.tools.backgroundRemover}
+                className="group flex h-full flex-col overflow-hidden rounded-3xl border border-[#DADCE0] bg-[#F8FAFD] p-3 transition-colors hover:border-[#4285F4] sm:p-4 dark:border-[#2B3340] dark:bg-[#171E29] dark:hover:border-[#8AB4F8]"
+              >
+                <div className="grid flex-1 grid-cols-2 gap-3">
+                  <div className="relative flex aspect-square items-center justify-center overflow-hidden rounded-2xl border border-[#DADCE0]/70 bg-[#EFF3F8] p-2 dark:border-[#2B3340] dark:bg-[#0B0F16]">
+                    <img
+                      src={HERO_CUTOUT_CAMERA}
+                      alt="Original camera on seamless gray studio backdrop"
+                      referrerPolicy="no-referrer"
+                      loading="lazy"
+                      className="h-full w-full object-contain transition-transform duration-500 group-hover:scale-[1.03]"
+                    />
+                    <span className="absolute bottom-2 left-2 text-[11px] font-medium text-[#202124] bg-white/85 px-2 py-0.5 rounded-md dark:bg-[#0F141C]/85 dark:text-[#F1F3F4]">
+                      Source
+                    </span>
+                  </div>
+                  <div className="checkerboard-bg relative flex aspect-square items-center justify-center overflow-hidden rounded-2xl border border-[#DADCE0]/70 p-2 dark:border-[#2B3340]">
+                    <img
+                      src={HERO_CUTOUT_CAMERA}
+                      alt="Camera isolated on transparent checkerboard background"
+                      referrerPolicy="no-referrer"
+                      loading="lazy"
+                      className="h-full w-full object-contain mix-blend-multiply drop-shadow-md transition-transform duration-500 group-hover:scale-[1.06] dark:mix-blend-normal"
+                    />
+                    <span className="absolute bottom-2 left-2 text-[11px] font-medium text-white bg-[#1A73E8] px-2 py-0.5 rounded-md">
+                      Alpha PNG
+                    </span>
+                  </div>
                 </div>
-                <ArrowUpRight className="h-4 w-4 stroke-[1.75] text-[#737783] transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-hover:text-[#7457F5]" />
-              </div>
-            </Link>
+                <div className="mt-4 flex items-center justify-between px-1">
+                  <div>
+                    <p className="text-xs font-medium text-[#5F6368] dark:text-[#9AA0A6]">
+                      02 · Background Remover
+                    </p>
+                    <h3 className="mt-0.5 font-display text-lg font-semibold text-[#171923] dark:text-[#F1F3F4]">
+                      On-device subject cutouts
+                    </h3>
+                  </div>
+                  <ArrowUpRight className="h-4.5 w-4.5 shrink-0 text-[#5F6368] transition-transform duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-hover:text-[#1A73E8] dark:text-[#9AA0A6] dark:group-hover:text-[#8AB4F8]" />
+                </div>
+              </Link>
+            </ParallaxLayer>
           </StaggerItem>
 
+          {/* Editorial Collage Maker card */}
+          <StaggerItem className="md:col-span-5">
+            <ParallaxLayer offset={-14} className="h-full">
+              <Link
+                href={PIXORA_ROUTES.tools.collageMaker}
+                className="group flex h-full flex-col overflow-hidden rounded-3xl border border-[#DADCE0] bg-[#F8FAFD] p-3 transition-colors hover:border-[#4285F4] sm:p-4 dark:border-[#2B3340] dark:bg-[#171E29] dark:hover:border-[#8AB4F8]"
+              >
+                <div className="grid flex-1 grid-cols-2 grid-rows-2 gap-2.5 rounded-2xl border border-[#DADCE0]/60 bg-white p-2.5 dark:border-[#2B3340] dark:bg-[#0B0F16]">
+                  <div className="row-span-2 flex items-center justify-center overflow-hidden rounded-xl bg-[#EFF3F8] dark:bg-[#171E29]">
+                    <img
+                      src={PIXORA_IMAGES.portraitSubject}
+                      alt="Collage portrait tile"
+                      referrerPolicy="no-referrer"
+                      loading="lazy"
+                      className="h-full w-full object-contain transition-transform duration-500 group-hover:scale-[1.03]"
+                    />
+                  </div>
+                  <div className="flex items-center justify-center overflow-hidden rounded-xl bg-[#EFF3F8] dark:bg-[#171E29]">
+                    <img
+                      src={PIXORA_IMAGES.botanical}
+                      alt="Collage botanical studio tile"
+                      referrerPolicy="no-referrer"
+                      loading="lazy"
+                      className="h-full w-full object-contain transition-transform duration-500 group-hover:scale-[1.03]"
+                    />
+                  </div>
+                  <div className="flex items-center justify-center overflow-hidden rounded-xl bg-[#EFF3F8] dark:bg-[#171E29]">
+                    <img
+                      src={PIXORA_IMAGES.productCamera}
+                      alt="Collage coffee still life tile"
+                      referrerPolicy="no-referrer"
+                      loading="lazy"
+                      className="h-full w-full object-contain transition-transform duration-500 group-hover:scale-[1.03]"
+                    />
+                  </div>
+                </div>
+                <div className="mt-4 flex items-center justify-between px-1">
+                  <div>
+                    <p className="text-xs font-medium text-[#5F6368] dark:text-[#9AA0A6]">
+                      03 · Collage Maker
+                    </p>
+                    <h3 className="mt-0.5 font-display text-lg font-semibold text-[#171923] dark:text-[#F1F3F4]">
+                      15 balanced grids &amp; Polaroid frames
+                    </h3>
+                  </div>
+                  <ArrowUpRight className="h-4.5 w-4.5 shrink-0 text-[#5F6368] transition-transform duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-hover:text-[#1A73E8] dark:text-[#9AA0A6] dark:group-hover:text-[#8AB4F8]" />
+                </div>
+              </Link>
+            </ParallaxLayer>
+          </StaggerItem>
+
+          {/* Image Compressor card with clean typographic size graphic */}
           <StaggerItem className="md:col-span-7">
             <Link
               href={PIXORA_ROUTES.tools.imageCompressor}
-              className="group relative block h-80 overflow-hidden rounded-3xl border border-[#E9EAF0] bg-[#F8F9FC] sm:h-[360px]"
+              className="group flex h-full flex-col overflow-hidden rounded-3xl border border-[#DADCE0] bg-[#F8FAFD] p-3 transition-colors hover:border-[#4285F4] sm:p-4 dark:border-[#2B3340] dark:bg-[#171E29] dark:hover:border-[#8AB4F8]"
             >
-              <img
-                src={PIXORA_IMAGES.coastal}
-                alt="High quality compressed coastal photograph"
-                loading="lazy"
-                className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
-              />
-              <div className="absolute inset-0 bg-gradient-to-t from-[#171923]/65 via-transparent to-transparent" />
-              <div className="absolute right-5 top-5 rounded-2xl border border-white/25 bg-white/95 px-4 py-2.5 shadow-lg backdrop-blur-md">
-                <p className="text-[11px] font-medium text-[#737783]">Compression Result</p>
-                <p className="text-sm font-bold text-[#171923]">
-                  3.9 MB → <span className="text-[#059669]">510 KB (-87%)</span>
-                </p>
-              </div>
-              <div className="absolute inset-x-5 bottom-5 flex items-end justify-between text-white">
-                <div>
-                  <span className="inline-block rounded-full bg-white/20 px-2.5 py-0.5 text-[11px] font-medium backdrop-blur-md">
-                    Image Compressor
-                  </span>
-                  <p className="mt-1.5 text-lg font-semibold">Crisp Detail at a Fraction of the Weight</p>
+              <div className="relative flex aspect-[16/10] w-full flex-col justify-between overflow-hidden rounded-2xl bg-[#EFF3F8] p-3 sm:aspect-auto sm:min-h-[260px] sm:flex-1 dark:bg-[#0B0F16]">
+                <img
+                  src={PIXORA_IMAGES.coastal}
+                  alt="Mediterranean coast optimized for fast web delivery"
+                  referrerPolicy="no-referrer"
+                  loading="lazy"
+                  className="mx-auto max-h-[250px] w-full flex-1 object-contain transition-transform duration-500 group-hover:scale-[1.02]"
+                />
+                <div className="mt-3 flex flex-wrap items-center justify-between gap-4 rounded-xl border border-[#DADCE0]/70 bg-white/95 px-4 py-3 backdrop-blur-sm dark:border-[#2B3340] dark:bg-[#171E29]/95">
+                  <div className="min-w-0 flex-1 space-y-1.5">
+                    <div className="flex items-center justify-between text-[11px] font-medium text-[#5F6368] dark:text-[#9AA0A6]">
+                      <span>Source JPG</span>
+                      <span className="font-mono-num">3.90 MB</span>
+                    </div>
+                    <div className="h-1.5 w-full overflow-hidden rounded-full bg-[#E8EAED] dark:bg-[#2B3340]">
+                      <div className="h-full w-full rounded-full bg-[#9AA0A6]/60" />
+                    </div>
+                  </div>
+                  <div className="min-w-0 flex-1 space-y-1.5">
+                    <div className="flex items-center justify-between text-[11px] font-medium text-[#1A73E8] dark:text-[#8AB4F8]">
+                      <span>WebP Export</span>
+                      <span className="font-mono-num font-semibold">510 KB · -87%</span>
+                    </div>
+                    <div className="h-1.5 w-full overflow-hidden rounded-full bg-[#E8EAED] dark:bg-[#2B3340]">
+                      <div className="h-full w-[13%] rounded-full bg-[#34A853]" />
+                    </div>
+                  </div>
                 </div>
-                <span className="flex h-9 w-9 items-center justify-center rounded-full bg-white/20 backdrop-blur-md transition-transform duration-300 group-hover:scale-110">
-                  <ArrowUpRight className="h-4 w-4 stroke-[1.75]" />
-                </span>
+              </div>
+
+              <div className="mt-4 flex items-center justify-between px-1">
+                <div>
+                  <p className="text-xs font-medium text-[#5F6368] dark:text-[#9AA0A6]">
+                    04 · Image Compressor
+                  </p>
+                  <h3 className="mt-0.5 font-display text-lg font-semibold text-[#171923] dark:text-[#F1F3F4]">
+                    Batch WebP, AVIF &amp; ZIP exports
+                  </h3>
+                </div>
+                <ArrowUpRight className="h-4.5 w-4.5 shrink-0 text-[#5F6368] transition-transform duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-hover:text-[#1A73E8] dark:text-[#9AA0A6] dark:group-hover:text-[#8AB4F8]" />
               </div>
             </Link>
           </StaggerItem>

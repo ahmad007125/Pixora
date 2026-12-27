@@ -392,7 +392,7 @@ export function PhotoEditorView({
     stageContainer.height,
     stageContentW,
     stageContentH,
-    16
+    24
   );
 
   const toolbarContent = (
@@ -502,7 +502,7 @@ export function PhotoEditorView({
           <button
             type="button"
             onClick={() => setExportOpen(true)}
-            className="inline-flex h-9 items-center gap-1.5 rounded-xl bg-[#4285F4] px-3 text-xs font-medium text-white shadow-xs hover:bg-[#1A73E8] whitespace-nowrap shrink-0 sm:px-3.5"
+            className="studio-cta-focus inline-flex h-9 items-center gap-1.5 rounded-xl bg-[#4285F4] px-3 text-xs font-medium text-white shadow-xs hover:bg-[#1A73E8] whitespace-nowrap shrink-0 sm:px-3.5"
           >
             <Download className="h-3.5 w-3.5" />
             <span>Export</span>
@@ -512,10 +512,10 @@ export function PhotoEditorView({
             type="button"
             onClick={drawer.toggle}
             aria-expanded={drawer.isOpen}
-            className={`inline-flex h-9 items-center gap-1.5 rounded-xl border px-2.5 text-xs font-medium transition-colors whitespace-nowrap shrink-0  sm:px-3 ${
+            className={`inline-flex h-9 items-center gap-1.5 rounded-xl border px-2.5 text-xs font-medium transition-colors whitespace-nowrap shrink-0 sm:px-3 ${
               drawer.isOpen
                 ? 'border-[#4285F4]/40 bg-[#E8F0FE] text-[#1A73E8] dark:border-[#8AB4F8]/40 dark:bg-[#4285F4]/20 dark:text-[#8AB4F8]'
-                : 'border-[#DADCE0] bg-white text-[#202124] hover:bg-[#F8FAFD] dark:border-[#2B3340] dark:bg-[#0F141C] dark:text-[#F1F3F4] dark:hover:bg-[#1F2735]'
+                : 'studio-edit-beacon border-[#4285F4]/55 bg-white text-[#202124] hover:bg-[#F8FAFD] dark:border-[#8AB4F8]/55 dark:bg-[#0F141C] dark:text-[#F1F3F4] dark:hover:bg-[#1F2735]'
             }`}
           >
             <SlidersHorizontal className="h-3.5 w-3.5" />
@@ -1228,12 +1228,12 @@ export function PhotoEditorView({
                 : undefined
             }
             className={`relative m-auto shrink-0 overflow-hidden rounded-lg shadow-lg ${
-              fittedStage ? '' : 'max-h-full max-w-full'
+              fittedStage && zoom > 1 ? '' : 'max-h-full max-w-full'
             }`}
           >
             <canvas
               ref={editor.previewCanvasRef}
-              className="block h-full w-full checkerboard-bg"
+              className="block h-full w-full object-contain checkerboard-bg"
             />
 
             <canvas
@@ -1241,7 +1241,7 @@ export function PhotoEditorView({
               style={{
                 clipPath: `inset(0 ${100 - comparePos}% 0 0)`,
               }}
-              className={`pointer-events-none absolute inset-0 h-full w-full ${
+              className={`pointer-events-none absolute inset-0 h-full w-full object-contain ${
                 compareMode && !editor.isCropping ? 'opacity-100' : 'opacity-0'
               }`}
             />
@@ -1383,16 +1383,16 @@ export function PhotoEditorView({
                     key={item.image.id}
                     type="button"
                     onClick={() => onSelectQueueItem(item)}
-                    className={`relative h-9 w-12 shrink-0 overflow-hidden rounded-lg border-2 transition-all ${
+                    className={`relative h-9 w-12 shrink-0 overflow-hidden rounded-lg border-2 bg-[#EFF3F8] transition-all dark:bg-[#0B0F16] ${
                       active
                         ? 'border-[#4285F4]'
-                        : 'border-transparent opacity-70 hover:opacity-100'
+                        : 'border-transparent opacity-75 hover:opacity-100'
                     }`}
                   >
                     <img
                       src={item.image.objectUrl}
                       alt={item.image.name}
-                      className="h-full w-full object-cover"
+                      className="h-full w-full object-contain"
                     />
                   </button>
                 );

@@ -246,9 +246,9 @@ export async function exportCollageToBlob(
       const img = entry.img;
       const imgW = img.naturalWidth || img.width;
       const imgH = img.naturalHeight || img.height;
-      const coverScale = Math.max(innerW / imgW, innerH / imgH) * (entry.slotContent.zoom || 1);
-      const drawW = imgW * coverScale;
-      const drawH = imgH * coverScale;
+      const containScale = Math.min(innerW / imgW, innerH / imgH) * (entry.slotContent.zoom || 1);
+      const drawW = imgW * containScale;
+      const drawH = imgH * containScale;
       const maxOffsetX = Math.max(0, (drawW - innerW) / 2);
       const maxOffsetY = Math.max(0, (drawH - innerH) / 2);
       const dx = innerX + (innerW - drawW) / 2 + (entry.slotContent.offsetX || 0) * maxOffsetX;

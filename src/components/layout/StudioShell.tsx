@@ -7,6 +7,7 @@ import {
   Eraser,
   FolderKanban,
   Home,
+  LayoutDashboard,
   LayoutGrid,
   Menu,
   Minimize2,
@@ -21,23 +22,29 @@ import { VIEW_PATHS } from '../../lib/navigation';
 import { StudioView } from '../../types/project';
 
 export interface NavItem {
-  id: StudioView;
+  id: StudioView | 'studio-hub';
   label: string;
   shortLabel: string;
+  href: string;
   icon: React.ComponentType<{ className?: string }>;
 }
 
 export const STUDIO_NAV_ITEMS: NavItem[] = [
-  { id: 'home', label: 'Home', shortLabel: 'Home', icon: Home },
-  { id: 'editor', label: 'Photo Editor', shortLabel: 'Editor', icon: SlidersHorizontal },
-  { id: 'collage', label: 'Collage Maker', shortLabel: 'Collage', icon: LayoutGrid },
-  { id: 'filters', label: 'Cinematic Filters', shortLabel: 'Filters', icon: Aperture },
-  { id: 'background-remover', label: 'Background Remover', shortLabel: 'Cutout', icon: Eraser },
-  { id: 'compressor', label: 'Image Compressor', shortLabel: 'Compress', icon: Minimize2 },
-  { id: 'blog', label: 'Blog', shortLabel: 'Blog', icon: Newspaper },
-  { id: 'projects', label: 'My Projects', shortLabel: 'Projects', icon: FolderKanban },
-  { id: 'settings', label: 'Settings', shortLabel: 'Settings', icon: Settings },
+  { id: 'home', label: 'Home', shortLabel: 'Home', href: '/home', icon: Home },
+  { id: 'studio-hub', label: 'Studio', shortLabel: 'Studio', href: '/', icon: LayoutDashboard },
+  { id: 'editor', label: 'Photo Editor', shortLabel: 'Editor', href: VIEW_PATHS.editor, icon: SlidersHorizontal },
+  { id: 'collage', label: 'Collage Maker', shortLabel: 'Collage', href: VIEW_PATHS.collage, icon: LayoutGrid },
+  { id: 'filters', label: 'Cinematic Filters', shortLabel: 'Filters', href: VIEW_PATHS.filters, icon: Aperture },
+  { id: 'background-remover', label: 'Background Remover', shortLabel: 'Cutout', href: VIEW_PATHS['background-remover'], icon: Eraser },
+  { id: 'compressor', label: 'Image Compressor', shortLabel: 'Compress', href: VIEW_PATHS.compressor, icon: Minimize2 },
+  { id: 'blog', label: 'Blog', shortLabel: 'Blog', href: VIEW_PATHS.blog, icon: Newspaper },
+  { id: 'projects', label: 'My Projects', shortLabel: 'Projects', href: VIEW_PATHS.projects, icon: FolderKanban },
+  { id: 'settings', label: 'Settings', shortLabel: 'Settings', href: VIEW_PATHS.settings, icon: Settings },
 ];
+
+const MOBILE_BOTTOM_NAV_ITEMS = STUDIO_NAV_ITEMS.filter((item) =>
+  ['home', 'editor', 'collage', 'filters', 'background-remover'].includes(item.id)
+);
 
 interface StudioShellProps {
   activeView: StudioView;
@@ -68,7 +75,9 @@ export function StudioShell({
   children,
 }: StudioShellProps) {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
-  const activeMeta = STUDIO_NAV_ITEMS.find((i) => i.id === activeView) ?? STUDIO_NAV_ITEMS[0];
+  const activeMeta =
+    STUDIO_NAV_ITEMS.find((i) => (activeView === 'home' ? i.id === 'studio-hub' : i.id === activeView)) ??
+    STUDIO_NAV_ITEMS[1];
 
   useEffect(() => {
     setMobileMenuOpen(false);
@@ -89,7 +98,7 @@ export function StudioShell({
         <div>
           <div className="flex h-16 items-center gap-3 border-b border-[#DADCE0] dark:border-[#2B3340]">
             <Link
-              href="/"
+              href="/home"
               className="flex items-center gap-2.5 text-left focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#4285F4]"
             >
               <span className="flex h-8 w-8 items-center justify-center rounded-xl bg-[#4285F4] text-white shadow-xs">
@@ -104,11 +113,11 @@ export function StudioShell({
           <nav className="space-y-1 py-3" aria-label="Primary navigation">
             {STUDIO_NAV_ITEMS.map((item) => {
               const Icon = item.icon;
-              const active = activeView === item.id;
+              const active = item.id === 'studio-hub' ? activeView === 'home' : item.id !== 'home' && activeView === item.id;
               return (
                 <Link
                   key={item.id}
-                  href={VIEW_PATHS[item.id]}
+                  href={item.href}
                   aria-current={active ? 'page' : undefined}
                   className={navClassName(active)}
                 >
@@ -141,7 +150,7 @@ export function StudioShell({
 
       <header className="sticky top-0 z-30 flex h-14 shrink-0 items-center justify-between border-b border-[#DADCE0] bg-white/95 px-4 backdrop-blur-sm dark:border-[#2B3340] dark:bg-[#171E29]/95 lg:hidden">
         <div className="flex items-center gap-2.5 min-w-0">
-          <Link href="/" className="flex items-center gap-2 shrink-0">
+          <Link href="/home" className="flex items-center gap-2 shrink-0">
             <span className="flex h-7 w-7 items-center justify-center rounded-lg bg-[#4285F4] text-white">
               <Aperture className="h-4 w-4" />
             </span>
@@ -195,11 +204,11 @@ export function StudioShell({
             </div>
             {STUDIO_NAV_ITEMS.map((item) => {
               const Icon = item.icon;
-              const active = activeView === item.id;
+              const active = item.id === 'studio-hub' ? activeView === 'home' : item.id !== 'home' && activeView === item.id;
               return (
                 <Link
                   key={item.id}
-                  href={VIEW_PATHS[item.id]}
+                  href={item.href}
                   aria-current={active ? 'page' : undefined}
                   className={navClassName(active, true)}
                 >
@@ -229,13 +238,13 @@ export function StudioShell({
         aria-label="Quick studio tools"
         className="fixed inset-x-0 bottom-0 z-30 grid h-14 grid-cols-5 border-t border-[#DADCE0] bg-white/95 backdrop-blur-sm dark:border-[#2B3340] dark:bg-[#171E29]/95 lg:hidden"
       >
-        {STUDIO_NAV_ITEMS.slice(0, 5).map((item) => {
+        {MOBILE_BOTTOM_NAV_ITEMS.map((item) => {
           const Icon = item.icon;
-          const active = activeView === item.id;
+          const active = item.id !== 'home' && activeView === item.id;
           return (
             <Link
               key={item.id}
-              href={VIEW_PATHS[item.id]}
+              href={item.href}
               aria-current={active ? 'page' : undefined}
               className={`flex flex-col items-center justify-center gap-0.5 text-[11px] font-medium ${
                 active ? 'text-[#1A73E8] dark:text-[#8AB4F8]' : 'text-[#5F6368] dark:text-[#9AA0A6]'

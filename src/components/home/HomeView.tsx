@@ -186,12 +186,12 @@ export function HomeView({
                     href={VIEW_PATHS[card.id]}
                     className="group flex flex-col overflow-hidden rounded-2xl border border-[#DADCE0] bg-white text-left transition-all hover:border-[#4285F4] hover:shadow-md dark:border-[#2B3340] dark:bg-[#171E29] dark:hover:border-[#8AB4F8]"
                   >
-                    <div className="relative aspect-[16/10] w-full overflow-hidden bg-[#F1F3F4] dark:bg-[#232B38]">
+                    <div className="relative aspect-[16/10] w-full overflow-hidden bg-[#EFF3F8] p-1.5 dark:bg-[#0B0F16]">
                       <img
                         src={card.thumbnail}
                         alt={card.title}
                         referrerPolicy="no-referrer"
-                        className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-[1.03]"
+                        className="h-full w-full object-contain transition-transform duration-300 group-hover:scale-[1.03]"
                       />
                     </div>
                     <div className="flex flex-1 flex-col justify-between p-5">
@@ -258,13 +258,13 @@ export function HomeView({
                     onClick={() => onOpenProject(proj)}
                     className="group overflow-hidden rounded-2xl border border-[#DADCE0] bg-white text-left transition-all hover:border-[#4285F4] dark:border-[#2B3340] dark:bg-[#171E29] dark:hover:border-[#8AB4F8]"
                   >
-                    <div className="aspect-[4/3] w-full overflow-hidden bg-[#F1F3F4] dark:bg-[#232B38]">
+                    <div className="aspect-[4/3] w-full overflow-hidden bg-[#EFF3F8] p-1 dark:bg-[#0B0F16]">
                       {proj.thumbnailDataUrl ? (
                         <img
                           src={proj.thumbnailDataUrl}
                           alt={proj.name}
                           referrerPolicy="no-referrer"
-                          className="h-full w-full object-cover transition-transform duration-200 group-hover:scale-105"
+                          className="h-full w-full object-contain transition-transform duration-200 group-hover:scale-[1.03]"
                         />
                       ) : (
                         <div className="flex h-full items-center justify-center text-xs text-[#5F6368]">

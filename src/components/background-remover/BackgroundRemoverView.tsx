@@ -198,7 +198,7 @@ export function BackgroundRemoverView() {
     stageContainer.height,
     contentW,
     contentH,
-    16
+    24
   );
 
   const toolbarContent = (
@@ -242,7 +242,7 @@ export function BackgroundRemoverView() {
               type="button"
               disabled={isProcessing}
               onClick={() => void handleRunRemoval()}
-              className="inline-flex h-9 items-center gap-1.5 rounded-xl bg-[#4285F4] px-3 text-xs font-medium text-white shadow-xs hover:bg-[#1A73E8] disabled:opacity-60 whitespace-nowrap shrink-0 sm:px-4"
+              className="studio-cta-focus inline-flex h-9 items-center gap-1.5 rounded-xl bg-[#4285F4] px-3 text-xs font-medium text-white shadow-xs hover:bg-[#1A73E8] disabled:opacity-60 whitespace-nowrap shrink-0 sm:px-4"
             >
               <Eraser className="h-3.5 w-3.5" />
               <span>{isProcessing ? 'Removing…' : 'Remove background'}</span>
@@ -251,7 +251,7 @@ export function BackgroundRemoverView() {
             <button
               type="button"
               onClick={handleDownloadPng}
-              className="inline-flex h-9 items-center gap-1.5 rounded-xl bg-[#4285F4] px-3 text-xs font-medium text-white shadow-xs hover:bg-[#1A73E8] whitespace-nowrap shrink-0 sm:px-4"
+              className="studio-cta-focus inline-flex h-9 items-center gap-1.5 rounded-xl bg-[#4285F4] px-3 text-xs font-medium text-white shadow-xs hover:bg-[#1A73E8] whitespace-nowrap shrink-0 sm:px-4"
             >
               <Download className="h-3.5 w-3.5" />
               <span>Download PNG</span>
@@ -266,7 +266,7 @@ export function BackgroundRemoverView() {
           className={`inline-flex h-9 items-center gap-1.5 rounded-xl border px-2.5 text-xs font-medium transition-colors whitespace-nowrap shrink-0 sm:px-3 ${
             drawer.isOpen
               ? 'border-[#4285F4]/40 bg-[#E8F0FE] text-[#1A73E8] dark:border-[#8AB4F8]/40 dark:bg-[#4285F4]/20 dark:text-[#8AB4F8]'
-              : 'border-[#DADCE0] bg-white text-[#202124] hover:bg-[#F8FAFD] dark:border-[#2B3340] dark:bg-[#0F141C] dark:text-[#F1F3F4] dark:hover:bg-[#1F2735]'
+              : 'studio-edit-beacon border-[#4285F4]/55 bg-white text-[#202124] hover:bg-[#F8FAFD] dark:border-[#8AB4F8]/55 dark:bg-[#0F141C] dark:text-[#F1F3F4] dark:hover:bg-[#1F2735]'
           }`}
         >
           <Palette className="h-3.5 w-3.5" />
@@ -291,7 +291,7 @@ export function BackgroundRemoverView() {
           type="button"
           disabled={isProcessing}
           onClick={() => void handleRunRemoval()}
-          className="inline-flex min-h-10 w-full items-center justify-center gap-2 rounded-xl bg-[#4285F4] px-4 py-2 text-xs font-medium text-white hover:bg-[#1A73E8] disabled:opacity-60"
+          className="studio-cta-focus inline-flex min-h-10 w-full items-center justify-center gap-2 rounded-xl bg-[#4285F4] px-4 py-2 text-xs font-medium text-white hover:bg-[#1A73E8] disabled:opacity-60"
         >
           <Eraser className="h-4 w-4" />
           <span>{cutoutEl ? 'Re-run segmentation' : 'Remove background now'}</span>
@@ -644,15 +644,13 @@ export function BackgroundRemoverView() {
                 ? { width: `${fittedStage.width}px`, height: `${fittedStage.height}px` }
                 : undefined
             }
-            className={`relative overflow-hidden rounded-xl shadow-lg ${
-              fittedStage ? '' : 'max-h-full max-w-full'
-            }`}
+            className="relative max-h-full max-w-full overflow-hidden rounded-xl shadow-lg"
           >
             {cutoutEl ? (
               <>
                 <canvas
                   ref={outputCanvasRef}
-                  className={`block h-full w-full ${
+                  className={`block h-full w-full object-contain ${
                     replacement.type === 'transparent' ? 'checkerboard-bg' : ''
                   }`}
                 />

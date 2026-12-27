@@ -429,7 +429,7 @@ export function CollageMakerView({
     stageContainer.height,
     dimensions.width,
     dimensions.height,
-    16
+    24
   );
   const stageScale = fittedStage ? fittedStage.width / dimensions.width : 0.45;
 
@@ -472,7 +472,7 @@ export function CollageMakerView({
           <button
             type="button"
             onClick={() => setExportOpen(true)}
-            className="inline-flex h-9 items-center gap-1.5 rounded-xl bg-[#4285F4] px-3 text-xs font-medium text-white shadow-xs hover:bg-[#1A73E8] whitespace-nowrap shrink-0 sm:px-4"
+            className="studio-cta-focus inline-flex h-9 items-center gap-1.5 rounded-xl bg-[#4285F4] px-3 text-xs font-medium text-white shadow-xs hover:bg-[#1A73E8] whitespace-nowrap shrink-0 sm:px-4"
           >
             <Download className="h-3.5 w-3.5" />
             <span className="hidden sm:inline">Export Collage</span>
@@ -486,7 +486,7 @@ export function CollageMakerView({
           className={`inline-flex h-9 items-center gap-1.5 rounded-xl border px-2.5 text-xs font-medium transition-colors whitespace-nowrap shrink-0 sm:px-3 ${
             drawer.isOpen
               ? 'border-[#4285F4]/40 bg-[#E8F0FE] text-[#1A73E8] dark:border-[#8AB4F8]/40 dark:bg-[#4285F4]/20 dark:text-[#8AB4F8]'
-              : 'border-[#DADCE0] bg-white text-[#202124] hover:bg-[#F8FAFD] dark:border-[#2B3340] dark:bg-[#0F141C] dark:text-[#F1F3F4] dark:hover:bg-[#1F2735]'
+              : 'studio-edit-beacon border-[#4285F4]/55 bg-white text-[#202124] hover:bg-[#F8FAFD] dark:border-[#8AB4F8]/55 dark:bg-[#0F141C] dark:text-[#F1F3F4] dark:hover:bg-[#1F2735]'
           }`}
         >
           <SlidersHorizontal className="h-3.5 w-3.5" />
@@ -1659,7 +1659,7 @@ export function CollageMakerView({
                               slot.offsetY * 18
                             }%)`,
                           }}
-                          className="h-full w-full cursor-grab object-cover active:cursor-grabbing"
+                          className="h-full w-full cursor-grab object-contain active:cursor-grabbing"
                         />
                       ) : (
                         <div className="flex h-full flex-col items-center justify-center gap-1 p-2 text-center text-[#5F6368]">
@@ -1824,12 +1824,12 @@ export function CollageMakerView({
                   setDraggedSlotId(null);
                 }}
                 onClick={() => assignImageToSlot(selectedSlotId, item.url, item.name)}
-                className="group relative h-14 w-14 shrink-0 overflow-hidden rounded-lg border border-[#DADCE0] bg-[#F1F3F4] dark:border-[#2B3340] dark:bg-[#232B38]"
+                className="group relative h-14 w-14 shrink-0 overflow-hidden rounded-lg border border-[#DADCE0] bg-[#EFF3F8] p-0.5 dark:border-[#2B3340] dark:bg-[#0B0F16]"
               >
                 <img
                   src={item.url}
                   alt={item.name}
-                  className="h-full w-full object-cover transition-transform group-hover:scale-105"
+                  className="h-full w-full object-contain transition-transform group-hover:scale-[1.04]"
                 />
               </button>
             ))}

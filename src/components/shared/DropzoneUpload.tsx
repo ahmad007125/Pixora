@@ -93,7 +93,7 @@ export function DropzoneUpload({
             type="button"
             disabled={isLoading}
             onClick={() => inputRef.current?.click()}
-            className="inline-flex min-h-10 items-center gap-2 rounded-xl bg-[#4285F4] px-5 py-2.5 text-sm font-medium text-white shadow-sm transition-colors hover:bg-[#1A73E8] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#4285F4] disabled:opacity-60 whitespace-nowrap shrink-0"
+            className="studio-cta-focus inline-flex min-h-10 items-center gap-2 rounded-xl bg-[#4285F4] px-5 py-2.5 text-sm font-medium text-white shadow-sm transition-colors hover:bg-[#1A73E8] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#4285F4] disabled:opacity-60 whitespace-nowrap shrink-0"
           >
             <FolderOpen className="h-4 w-4" />
             <span>{isLoading ? 'Loading image…' : buttonLabel}</span>
@@ -138,12 +138,12 @@ export function DropzoneUpload({
                 onClick={() => onSampleSelected(sample)}
                 className="group overflow-hidden rounded-xl border border-[#DADCE0] bg-white text-left transition-all hover:border-[#4285F4] hover:shadow-sm dark:border-[#2B3340] dark:bg-[#171E29] dark:hover:border-[#8AB4F8]"
               >
-                <div className="aspect-[4/3] w-full overflow-hidden bg-[#F1F3F4] dark:bg-[#232B38]">
+                <div className="aspect-[4/3] w-full overflow-hidden bg-[#EFF3F8] p-1 dark:bg-[#0B0F16]">
                   <img
                     src={sample.url}
                     alt={sample.title}
                     referrerPolicy="no-referrer"
-                    className="h-full w-full object-cover transition-transform duration-200 group-hover:scale-105"
+                    className="h-full w-full object-contain transition-transform duration-200 group-hover:scale-[1.03]"
                   />
                 </div>
                 <div className="px-2.5 py-2">

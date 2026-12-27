@@ -124,10 +124,111 @@ input[type="range"].studio-slider::-moz-range-thumb {
   background: rgba(154, 160, 166, 0.25);
 }
 
+/* Subtle architectural studio dot grid for the landing page */
+.studio-canvas-grid {
+  background-image:
+    linear-gradient(to right, rgba(23, 25, 35, 0.045) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(23, 25, 35, 0.045) 1px, transparent 1px);
+  background-size: 44px 44px;
+}
+
+.dark .studio-canvas-grid {
+  background-image:
+    linear-gradient(to right, rgba(241, 243, 244, 0.05) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(241, 243, 244, 0.05) 1px, transparent 1px);
+}
+
+/* Tasteful infinite focus animations for primary editor actions */
+@keyframes studioCtaPulse {
+  0%, 100% {
+    box-shadow: 0 0 0 0 rgba(66, 133, 244, 0.42), 0 4px 14px -4px rgba(26, 115, 232, 0.35);
+    transform: translateZ(0) scale(1);
+  }
+  50% {
+    box-shadow: 0 0 0 6px rgba(66, 133, 244, 0), 0 6px 20px -2px rgba(26, 115, 232, 0.5);
+    transform: translateZ(0) scale(1.018);
+  }
+}
+
+@keyframes studioShimmerSweep {
+  0% {
+    transform: translateX(-140%) skewX(-18deg);
+  }
+  45%, 100% {
+    transform: translateX(240%) skewX(-18deg);
+  }
+}
+
+@keyframes studioEditBeacon {
+  0%, 100% {
+    box-shadow: 0 0 0 0 rgba(66, 133, 244, 0.34);
+    border-color: rgba(66, 133, 244, 0.55);
+  }
+  50% {
+    box-shadow: 0 0 0 5px rgba(66, 133, 244, 0);
+    border-color: rgba(66, 133, 244, 0.92);
+  }
+}
+
+@keyframes studioFloatSlow {
+  0%, 100% {
+    transform: translate3d(0, 0, 0);
+  }
+  50% {
+    transform: translate3d(0, -8px, 0);
+  }
+}
+
+.studio-cta-focus {
+  position: relative;
+  overflow: hidden;
+  animation: studioCtaPulse 2.6s cubic-bezier(0.4, 0, 0.6, 1) infinite;
+}
+
+.studio-cta-focus::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  width: 48%;
+  background: linear-gradient(
+    90deg,
+    transparent 0%,
+    rgba(255, 255, 255, 0.34) 50%,
+    transparent 100%
+  );
+  pointer-events: none;
+  animation: studioShimmerSweep 3.2s cubic-bezier(0.16, 1, 0.3, 1) infinite;
+}
+
+.studio-cta-focus:hover,
+.studio-cta-focus:disabled {
+  animation-play-state: paused;
+}
+
+.studio-cta-focus:disabled::after {
+  animation: none;
+  opacity: 0;
+}
+
+.studio-edit-beacon {
+  animation: studioEditBeacon 2.4s ease-in-out infinite;
+}
+
+.studio-edit-beacon:hover {
+  animation-play-state: paused;
+}
+
+.studio-float-slow {
+  animation: studioFloatSlow 5.6s ease-in-out infinite;
+}
+
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after {
     animation-duration: 0.01ms !important;
     animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
+  }
+  .studio-cta-focus::after {
+    display: none;
   }
 }

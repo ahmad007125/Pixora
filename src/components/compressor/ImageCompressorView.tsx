@@ -226,7 +226,7 @@ export function ImageCompressorView() {
                   type="button"
                   disabled={isZipping || items.every((i) => !i.result)}
                   onClick={() => void handleDownloadAllZip()}
-                  className="inline-flex h-10 items-center gap-2 rounded-xl bg-[#4285F4] px-4 text-xs font-medium text-white shadow-xs hover:bg-[#1A73E8] disabled:opacity-50 whitespace-nowrap shrink-0"
+                  className="studio-cta-focus inline-flex h-10 items-center gap-2 rounded-xl bg-[#4285F4] px-4 text-xs font-medium text-white shadow-xs hover:bg-[#1A73E8] disabled:opacity-50 whitespace-nowrap shrink-0"
                 >
                   <Archive className="h-4 w-4" />
                   <span>{isZipping ? 'Creating ZIP…' : 'Download all (.zip)'}</span>
@@ -450,7 +450,7 @@ export function ImageCompressorView() {
                           <img
                             src={item.result?.url ?? item.originalUrl}
                             alt={item.name}
-                            className="h-14 w-14 shrink-0 rounded-xl border border-[#DADCE0] object-cover dark:border-[#2B3340]"
+                            className="h-14 w-14 shrink-0 rounded-xl border border-[#DADCE0] bg-[#EFF3F8] p-0.5 object-contain dark:border-[#2B3340] dark:bg-[#0B0F16]"
                           />
                           <div className="min-w-0">
                             <p className="truncate text-sm font-semibold text-[#202124] dark:text-[#F1F3F4]">
@@ -546,7 +546,7 @@ export function ImageCompressorView() {
               role="dialog"
               aria-modal="true"
             >
-              <div className="w-full max-w-4xl rounded-2xl border border-[#DADCE0] bg-white p-5 shadow-2xl dark:border-[#2B3340] dark:bg-[#171E29]">
+              <div className="max-h-[90dvh] w-full max-w-4xl overflow-y-auto rounded-2xl border border-[#DADCE0] bg-white p-5 shadow-2xl dark:border-[#2B3340] dark:bg-[#171E29]">
                 <div className="mb-4 flex items-center justify-between">
                   <div>
                     <h2 className="text-base font-semibold">{previewItem.name}</h2>
